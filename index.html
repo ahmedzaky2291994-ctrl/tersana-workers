@@ -40,6 +40,18 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
 .nav{position:fixed;bottom:0;left:0;width:100%;background:#fff;display:flex;padding:8px 0;border-top:1px solid #eee;z-index:999}
 .n-item{text-align:center;font-size:11px;color:#64748b;cursor:pointer;flex:1}
 .n-item.active{color:#2563eb;font-weight:bold}
+
+.hist{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#f4f6f9;z-index:9998;overflow:auto;padding-bottom:30px}
+.h-top{display:flex;align-items:center;justify-content:space-between;background:#fff;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.h-top button{border:none;background:#f3f4f6;border-radius:10px;padding:8px 14px;font-size:14px}
+.h-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 15px}
+.h-c{background:#fff;border-radius:14px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.h-c b{display:block;font-size:22px;color:#1f2937;margin-top:4px}
+.h-c span{font-size:12px;color:#6b7280}
+.h-row{display:flex;justify-content:space-between;align-items:center;background:#fff;margin:8px 15px;padding:12px 14px;border-radius:12px;font-size:14px}
+.h-row .d{font-weight:bold;color:#1f2937}.h-row .t{color:#6b7280;font-size:12px;margin-top:3px}.h-row .h{font-weight:bold;color:#2563eb}
+.h-m{display:flex;justify-content:center;align-items:center;gap:18px;margin:12px;font-weight:bold}
+.h-m button{border:none;background:#fff;border-radius:50%;width:36px;height:36px;font-size:16px}
 </style>
 </head>
 <body>
@@ -89,6 +101,16 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
   </div>
 </div>
 
+
+<div class="hist" id="hist">
+  <div class="h-top"><b>سجل بصماتي</b><button type="button" onclick="closeH()">إغلاق ✕</button></div>
+  <div class="h-m"><button type="button" onclick="chM(-1)">›</button><span id="hMon"></span><button type="button" onclick="chM(1)">‹</button></div>
+  <div class="h-sum">
+    <div class="h-c"><span>أيام الحضور</span><b id="hDays">-</b></div>
+    <div class="h-c"><span>إجمالي الساعات</span><b id="hHrs">-</b></div>
+  </div>
+  <div id="hList"></div>
+</div>
 <div class="nav">
   <div class="n-item active">👤<br>Schedule</div>
   <div class="n-item" onclick="logs()">📊<br>سجل بصماتي</div>
@@ -99,8 +121,8 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
 var API_URL="https://script.google.com/macros/s/AKfycbya6to5WDi4p8U76uDse7nSA8FVR9MhijKmqu_c8KqAHMjaOo9rhChlKRutI_F6YkEr5g/exec";
 var LAT=26.684146,LON=33.933166,MAX=250,img=null,camOn=false,tmr=null,sName="",sJob="",sDept="",sId="",sPin="";
 
-function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function g(k){try{return localStorage.getItem('p_'+k)}catch(e){return null}}
+function s(k,v){try{localStorage.setItem('p_'+k,v)}catch(e){}}
 function norm(t){return t.trim().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ')}
 
 function init(){
@@ -129,7 +151,30 @@ function saveP(){
   sName=n;sJob=j;sDept=d;sId=id;sPin=pin;s('wn',n);s('wj',j);s('wd',d);s('wi',id);s('wp',pin);
   document.getElementById('modal').style.display='none';upd();
 }
-function logs(){alert("آخر بصماتك:\n\n"+(g('ml')||"لا يوجد"))}
+var hY=0,hM=0;
+function logs(){
+  if(!sId||!sPin){openM();return}
+  var n=new Date();hY=n.getFullYear();hM=n.getMonth()+1;
+  document.getElementById('hist').style.display='block';loadH();
+}
+function closeH(){document.getElementById('hist').style.display='none'}
+function chM(d){hM+=d;if(hM>12){hM=1;hY++}if(hM<1){hM=12;hY--}loadH()}
+function loadH(){
+  var mo=hY+"-"+("0"+hM).slice(-2);
+  document.getElementById('hMon').innerText=mo;
+  document.getElementById('hDays').innerText="-";document.getElementById('hHrs').innerText="-";
+  document.getElementById('hList').innerHTML='<div class="h-row">⏳ جاري التحميل...</div>';
+  fetch(API_URL+"?action=history&id="+encodeURIComponent(sId)+"&pin="+encodeURIComponent(sPin)+"&month="+mo).then(function(r){return r.json()}).then(function(r){
+    if(!r.ok){document.getElementById('hList').innerHTML='<div class="h-row">❌ '+(r.error==='wrong_id_or_pin'?'رقم العامل أو الرقم السري غلط':r.error)+'</div>';return}
+    document.getElementById('hDays').innerText=r.daysAttended;
+    document.getElementById('hHrs').innerText=r.totalHours;
+    var h="";
+    (r.days||[]).forEach(function(d){
+      h+='<div class="h-row"><div><div class="d">'+d.date+'</div><div class="t">دخول '+(d["in"]||'-')+' • خروج '+(d.out||'-')+'</div></div><div class="h">'+(d.hours===null?'-':d.hours+' س')+'</div></div>';
+    });
+    document.getElementById('hList').innerHTML=h||'<div class="h-row">لا يوجد حضور في هذا الشهر</div>';
+  }).catch(function(){document.getElementById('hList').innerHTML='<div class="h-row">⚠️ فشل الاتصال</div>'});
+}
 
 function cam(){
   var v=document.getElementById('video'),b=document.getElementById('camBtn'),p=document.getElementById('preview');
@@ -143,6 +188,26 @@ function cam(){
     v.srcObject.getTracks().forEach(function(t){t.stop()});camOn=false;b.innerText="🔄 إعادة التقاط الصورة";
     document.getElementById('msg').innerText="✅ الصورة جاهزة";
   }
+}
+
+
+function startTimer(st){
+  clearInterval(tmr);
+  document.getElementById('inTxt').innerText=g('stTxt')||"الحضور مسجل";
+  function tick(){
+    var df=Math.max(0,Math.floor((Date.now()-st)/1000));
+    document.getElementById('tH').innerText=String(Math.floor(df/3600)).padStart(2,'0');
+    document.getElementById('tM').innerText=String(Math.floor((df%3600)/60)).padStart(2,'0');
+    document.getElementById('tS').innerText=String(df%60).padStart(2,'0');
+    document.getElementById('pFill').style.width=Math.min(df/32400*100,100)+'%';
+  }
+  tick();tmr=setInterval(tick,1000);
+}
+function stopTimer(){
+  clearInterval(tmr);s('st','');s('stTxt','');
+  document.getElementById('tH').innerText='00';document.getElementById('tM').innerText='00';document.getElementById('tS').innerText='00';
+  document.getElementById('pFill').style.width='0%';
+  document.getElementById('inTxt').innerText='جاهز لتسجيل الحضور';
 }
 
 function dist(a1,o1,a2,o2){
@@ -160,19 +225,18 @@ function send(type){
   navigator.geolocation.getCurrentPosition(function(pos){
     var d=Math.round(dist(LAT,LON,pos.coords.latitude,pos.coords.longitude)),t=new Date().toLocaleString('ar-EG');
     if(d<=MAX){
-      fetch(API_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({workerId:sId,pin:sPin,name:lbl,type:type,time:t,distance:d,image:img})}).then(function(){
+      fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({workerId:sId,pin:sPin,name:lbl,type:type,time:t,distance:d,image:img})}).then(function(r){return r.json()}).then(function(res){
+        if(!res.ok){
+          m.innerText=(res.error==='wrong_id_or_pin')?"❌ رقم العامل أو الرقم السري غلط":"❌ اترفض: "+res.error;
+          b1.disabled=b2.disabled=false;return;
+        }
         m.innerHTML="✅ تم تسجيل <b>"+type+"</b> ("+d+" متر)";
-        s('ml',type+" - "+t+"\n"+(g('ml')||""));
         img=null;document.getElementById('preview').style.display='none';document.getElementById('camBtn').innerText="📸 تشغيل الكاميرا";
         if(type==='حضور'){
-          clearInterval(tmr);var st=Date.now();document.getElementById('inTxt').innerText="الحضور: "+new Date().toLocaleTimeString('ar-EG');
-          tmr=setInterval(function(){
-            var df=Math.floor((Date.now()-st)/1000);
-            document.getElementById('tH').innerText=String(Math.floor(df/3600)).padStart(2,'0');
-            document.getElementById('tM').innerText=String(Math.floor((df%3600)/60)).padStart(2,'0');
-            document.getElementById('tS').innerText=String(df%60).padStart(2,'0');
-            document.getElementById('pFill').style.width=Math.min(df/32400*100,100)+'%';
-          },1000);
+          var st0=Date.now();s('st',String(st0));s('stTxt',"الحضور: "+new Date().toLocaleTimeString('ar-EG'));
+          startTimer(st0);
+        }else{
+          stopTimer();
         }
         b1.disabled=b2.disabled=false;
       }).catch(function(){
@@ -190,6 +254,7 @@ function send(type){
 }
 
 init();
+if(g('st')){startTimer(parseInt(g('st'),10))}
 </script>
 </body>
 </html>
