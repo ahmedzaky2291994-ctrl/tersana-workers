@@ -164,7 +164,7 @@ function loadH(){
   document.getElementById('hMon').innerText=mo;
   document.getElementById('hDays').innerText="-";document.getElementById('hHrs').innerText="-";
   document.getElementById('hList').innerHTML='<div class="h-row">⏳ جاري التحميل...</div>';
-  fetch(API_URL+"?action=history&id="+encodeURIComponent(sId)+"&pin="+encodeURIComponent(sPin)+"&month="+mo).then(function(r){return r.json()}).then(function(r){
+  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'history',id:sId,pin:sPin,month:mo})}).then(function(r){return r.json()}).then(function(r){
     if(!r.ok){document.getElementById('hList').innerHTML='<div class="h-row">❌ '+(r.error==='wrong_id_or_pin'?'رقم العامل أو الرقم السري غلط':r.error)+'</div>';return}
     document.getElementById('hDays').innerText=r.daysAttended;
     document.getElementById('hHrs').innerText=r.totalHours;
