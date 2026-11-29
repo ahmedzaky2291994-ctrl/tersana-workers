@@ -51,6 +51,13 @@ tbody tr:last-child td{border-bottom:none}
 .tabs button{flex:1;padding:12px;border:none;border-radius:10px;background:#e3f2fd;color:var(--primary);font-weight:bold;font-size:15px;cursor:pointer;font-family:inherit}
 .tabs button.on{background:var(--primary);color:#fff}
 #payView{display:none}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:12px}
+.pc{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.06);border-top:5px solid var(--primary)}
+.pc h3{margin:0;font-size:16px;color:#1f2937}.pc small{color:#8a94a6;font-size:12px}
+.pc .r{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:13px;color:#4b5563}
+.pc .r b{color:#1f2937}
+.pc .m{display:flex;justify-content:space-between;align-items:center;margin-top:10px;background:#ecfdf5;color:#065f46;border-radius:10px;padding:10px 12px;font-weight:bold}
+.pc .m b{font-size:20px}
 .num{font-variant-numeric:tabular-nums}
 .foot{text-align:center;color:#8a94a6;font-size:12px;margin:14px 0 6px;line-height:1.7}
 @media(max-width:520px){
@@ -104,7 +111,7 @@ tbody tr:last-child td{border-bottom:none}
 
   <div class="tabs">
     <button id="tabLog" class="on" onclick="showTab('log')">📋 الحركات</button>
-    <button id="tabPay" onclick="showTab('pay')">💰 الأجور الأسبوعية</button>
+    <button id="tabPay" onclick="showTab('pay')">💰 فلوس العمال (أسبوعي)</button>
   </div>
 
   <div id="payView">
@@ -117,13 +124,8 @@ tbody tr:last-child td{border-bottom:none}
       <div class="stat-card who"><h4>ساعات أوفر</h4><p id="pOt">0</p></div>
       <div class="stat-card out"><h4>أيام غياب</h4><p id="pAbs">0</p></div>
     </div>
-    <div class="table-wrap">
-      <div id="payState">⏳ جاري الحساب...</div>
-      <table id="payTbl" style="display:none">
-        <thead><tr><th>العامل</th><th>الأجر اليومي</th><th>حضور</th><th>غياب</th><th>ساعات</th><th>أوفر</th><th>إجازة</th><th>إصابة</th><th>الأجر</th></tr></thead>
-        <tbody id="payBody"></tbody>
-      </table>
-    </div>
+    <div id="payState" style="padding:20px;text-align:center;font-weight:bold;color:var(--primary)">⏳ جاري الحساب...</div>
+    <div id="payCards" class="pcards"></div>
     <div class="foot" id="payFoot"></div>
     <div style="text-align:center"><button class="chip" onclick="exportPay()">📥 تصدير كشف الأجور</button></div>
   </div>
@@ -291,7 +293,7 @@ function loadPay(){
   var sel = document.getElementById("paySel");
   document.getElementById("payState").textContent = "⏳ جاري الحساب...";
   document.getElementById("payState").style.display = "block";
-  document.getElementById("payTbl").style.display = "none";
+  document.getElementById("payCards").textContent = "";
   fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify({action:"payroll",password:pw,payDate:sel.value||""})
   }).then(function(r){return r.json();}).then(function(res){
@@ -303,7 +305,7 @@ function loadPay(){
     if(!sel.options.length){
       res.payDates.forEach(function(d,i){
         var o=document.createElement("option"); o.value=d;
-        o.textContent="أسبوع ينتهي يوم الصرف " + d + (i===0 && d>cairoDay(new Date()) ? " (جاري)" : "");
+        o.textContent="أسبوع الصرف يوم الخميس " + d + (i===0 && d>cairoDay(new Date()) ? " (جاري)" : "");
         sel.appendChild(o);
       });
     }
@@ -312,20 +314,30 @@ function loadPay(){
   }).catch(function(){ document.getElementById("payState").textContent = "❌ تعذر الاتصال بالسيرفر."; });
 }
 function renderPay(res){
-  var tb=document.getElementById("payBody"); tb.textContent="";
+  var box=document.getElementById("payCards"); box.textContent="";
+  function row(p,l,v){var d=document.createElement("div");d.className="r";var s1=document.createElement("span");s1.textContent=l;var b1=document.createElement("b");b1.textContent=v;d.appendChild(s1);d.appendChild(b1);p.appendChild(d);}
   res.workers.forEach(function(w){
-    var tr=document.createElement("tr");
-    var cells=[w.name+" ("+w.id+")", w.wage===null||w.wage===undefined?"⚠️ ناقص":w.wage, w.attended, w.absent, w.hours, w.ot, w.leavePaid+w.leaveUnpaid, w.injury, w.total];
-    cells.forEach(function(c,i){ var td=document.createElement("td"); td.textContent=c; if(i===8) td.style.fontWeight="bold"; tr.appendChild(td); });
-    tb.appendChild(tr);
+    var c=document.createElement("div"); c.className="pc";
+    var h=document.createElement("h3"); h.textContent=w.name||"-"; c.appendChild(h);
+    var sm=document.createElement("small"); sm.textContent="رقم العامل "+w.id; c.appendChild(sm);
+    row(c,"الأجر اليومي (8 ساعات)", (w.wage===null||w.wage===undefined)?"⚠️ مش مكتوب":w.wage+" ج");
+    row(c,"أيام الحضور",w.attended);
+    row(c,"أيام الغياب",w.absent);
+    row(c,"ساعات الشغل",w.hours);
+    row(c,"ساعات إضافية",w.ot);
+    row(c,"أيام الإجازة",w.leavePaid+w.leaveUnpaid);
+    if(w.injury) row(c,"إصابة عمل (أيام)",w.injury);
+    var m=document.createElement("div"); m.className="m";
+    var ms=document.createElement("span"); ms.textContent="💰 المستحق"; var mb=document.createElement("b"); mb.textContent=w.total+" ج";
+    m.appendChild(ms); m.appendChild(mb); c.appendChild(m);
+    box.appendChild(c);
   });
   document.getElementById("pTotal").textContent = res.sum.total;
   document.getElementById("pHours").textContent = res.sum.hours;
   document.getElementById("pOt").textContent = res.sum.ot;
   document.getElementById("pAbs").textContent = res.sum.absent;
-  document.getElementById("payFoot").textContent = "الفترة: " + res.start + " إلى " + res.payDate + (res.complete ? "" : " (لسه مخلصتش)") + " • الأجر = أيام الشغل + الإجازات المدفوعة + نص أجر الإصابة + المواصلات";
+  document.getElementById("payFoot").textContent = "الأسبوع من " + res.start + " إلى " + res.payDate + (res.complete ? "" : " (لسه مخلصش)") + " • المستحق = أيام الشغل + الإجازات بأجر + نص أجر الإصابة + المواصلات";
   document.getElementById("payState").style.display="none";
-  document.getElementById("payTbl").style.display="table";
 }
 function exportPay(){
   if(!payData){return;}
