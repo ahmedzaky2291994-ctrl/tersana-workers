@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم الإدارة - ترسانة جنوب البحر الأحمر</title>
+<style>
+:root{--primary:#0d47a1;--primary2:#1976d2;--bg:#f0f4f8;--card:#fff;--green:#2e7d32;--red:#c62828;--gray:#6b7280;--line:#e5e7eb}
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);margin:0;padding:14px;color:#222;-webkit-text-size-adjust:100%}
+#loginOverlay{position:fixed;inset:0;background:linear-gradient(135deg,#0d47a1,#1976d2);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
+.login-box{background:#fff;padding:28px 22px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);width:100%;max-width:360px;text-align:center}
+.login-box h3{margin:0 0 6px;color:var(--primary);font-size:22px}
+.login-box p{margin:0 0 18px;color:#666;font-size:14px;line-height:1.6}
+.login-box input{width:100%;padding:14px;border:1.5px solid #ccc;border-radius:10px;font-size:18px;text-align:center;margin-bottom:14px;letter-spacing:2px}
+.login-box button{width:100%;padding:14px;background:var(--primary);color:#fff;border:none;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
+.login-box button:disabled{opacity:.6}
+#loginError{color:var(--red);font-size:14px;font-weight:bold;margin-top:12px;display:none;line-height:1.6}
+.login-note{font-size:12px;color:#8a94a6;margin-top:14px;line-height:1.6}
+.container{max-width:1100px;margin:auto;display:none}
+.header{background:var(--primary);color:#fff;padding:18px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.header h2{margin:0;font-size:20px}
+.header small{opacity:.85;font-size:12px}
+.header-btns{display:flex;gap:8px;flex-wrap:wrap}
+.header-btns button{border:1px solid rgba(255,255,255,.35);padding:10px 14px;border-radius:9px;cursor:pointer;font-weight:bold;font-size:14px;color:#fff}
+.btn-excel{background:#2e7d32}.btn-refresh{background:#1976d2}.btn-logout{background:#c62828}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+.stat-card{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);text-align:center;border-right:5px solid var(--primary)}
+.stat-card.in{border-color:var(--green)}.stat-card.out{border-color:var(--red)}.stat-card.who{border-color:#f9a825}
+.stat-card h4{margin:0;color:#666;font-size:13px;font-weight:600}
+.stat-card p{margin:6px 0 0;font-size:26px;font-weight:bold;color:#1f2937}
+.inside{background:#e8f5e9;border:1px solid #c8e6c9;color:#1b5e20;padding:10px 14px;border-radius:10px;font-size:14px;margin-bottom:12px;display:none;line-height:1.7}
+.filters{background:var(--card);padding:14px;border-radius:12px;margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.filters input,.filters select{padding:11px 12px;border:1px solid #ccc;border-radius:9px;font-size:15px;flex:1;min-width:150px;font-family:inherit}
+.chip{background:#e3f2fd;color:var(--primary);border:1px solid #bbdefb;padding:10px 14px;border-radius:9px;font-weight:bold;font-size:14px;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--primary);color:#fff}
+.table-wrap{background:var(--card);border-radius:12px;overflow-x:auto;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+table{width:100%;border-collapse:collapse;text-align:right;min-width:620px}
+th,td{padding:12px 14px;border-bottom:1px solid #eee;font-size:14px;white-space:nowrap}
+th{background:#f8f9fa;color:#444;font-weight:bold;font-size:13px}
+tbody tr:last-child td{border-bottom:none}
+.who-cell b{display:block;font-size:14px}
+.who-cell span{color:#8a94a6;font-size:12px}
+.badge{padding:5px 10px;border-radius:20px;font-size:12px;font-weight:bold;display:inline-block}
+.badge-in{background:#e8f5e9;color:var(--green)}
+.badge-out{background:#ffebee;color:var(--red)}
+.photo-link{background:#e3f2fd;color:var(--primary);padding:7px 12px;border-radius:7px;text-decoration:none;font-weight:bold;font-size:12px;display:inline-block}
+.nophoto{color:#aaa;font-size:12px}
+#state{padding:26px 16px;text-align:center;font-weight:bold;color:var(--primary);font-size:15px;line-height:1.8}
+.foot{text-align:center;color:#8a94a6;font-size:12px;margin:14px 0 6px;line-height:1.7}
+@media(max-width:520px){
+  .header h2{font-size:17px}
+  .header-btns button{padding:9px 11px;font-size:13px}
+  .stat-card p{font-size:22px}
+}
+/* على الموبايل: كل حركة تبقى كارت صغير بدل جدول طويل */
+@media(max-width:640px){
+  body{padding:10px}
+  table{min-width:0}
+  thead{display:none}
+  tbody{display:block}
+  tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  tbody tr:last-child{border-bottom:none}
+  td{border:none;padding:0;white-space:normal;font-size:13px}
+  .c-who{flex:1 1 100%;order:1}
+  .c-type{order:2}
+  .c-day{order:3;color:var(--gray);font-size:12px}
+  .c-time{order:4;color:#374151;font-weight:bold}
+  .c-dist{order:5;color:var(--gray);font-size:12px}
+  .c-img{order:6;margin-inline-start:auto}
+}
+</style>
+</head>
+<body>
+
+<div id="loginOverlay">
+  <div class="login-box">
+    <h3>🔒 دخول الإدارة</h3>
+    <p>ترسانة جنوب البحر الأحمر - سفاجا<br>لوحة حضور العمال</p>
+    <input type="password" id="pw" placeholder="كلمة السر" autocomplete="current-password">
+    <button id="loginBtn" onclick="login()">دخول للوحة التحكم</button>
+    <div id="loginError"></div>
+    <div class="login-note">كلمة السر بتتأكد في السيرفر، مش مخزنة في الصفحة.</div>
+  </div>
+</div>
+
+<div class="container" id="dash">
+  <div class="header">
+    <div>
+      <h2>⚓ لوحة تحكم الحضور</h2>
+      <small>ترسانة جنوب البحر الأحمر - سفاجا</small>
+    </div>
+    <div class="header-btns">
+      <button class="btn-excel" onclick="exportCSV()">📥 تصدير Excel</button>
+      <button class="btn-refresh" onclick="loadData()">🔄 تحديث</button>
+      <button class="btn-logout" onclick="logout()">🔒 قفل</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card"><h4>الحركات (حسب الفلتر)</h4><p id="cTotal">0</p></div>
+    <div class="stat-card in"><h4>حضور</h4><p id="cIn">0</p></div>
+    <div class="stat-card out"><h4>انصراف</h4><p id="cOut">0</p></div>
+    <div class="stat-card who"><h4>عدد العمال</h4><p id="cWorkers">0</p></div>
+  </div>
+
+  <div class="inside" id="insideBox"></div>
+
+  <div class="filters">
+    <input type="text" id="q" placeholder="🔍 اسم العامل أو رقمه" oninput="render()">
+    <input type="date" id="day" onchange="render()">
+    <button class="chip on" id="chipAll" onclick="setDay('')">كل الأيام</button>
+    <button class="chip" id="chipToday" onclick="setDay(cairoDay(new Date()))">النهاردة</button>
+    <select id="ftype" onchange="render()">
+      <option value="">كل الحركات</option>
+      <option value="حضور">حضور فقط</option>
+      <option value="انصراف">انصراف فقط</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <div id="state">⏳ جاري جلب البيانات من السحابة...</div>
+    <table id="tbl" style="display:none">
+      <thead>
+        <tr>
+          <th>العامل</th>
+          <th>الحركة</th>
+          <th>اليوم</th>
+          <th>الوقت</th>
+          <th>المسافة</th>
+          <th>السيلفي</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+// رابط سكريبت نسخة التجربة. لما تروح للشيت الحقيقي، بدّل السطر ده برابط السكريبت الحقيقي.
+var API_URL = "https://script.google.com/macros/s/AKfycbya6to5WDi4p8U76uDse7nSA8FVR9MhijKmqu_c8KqAHMjaOo9rhChlKRutI_F6YkEr5g/exec";
+
+var allRecords = [];
+var shown = [];
+var PW_KEY = "tersana_admin_pw";
+
+var fmtDay = new Intl.DateTimeFormat("ar-EG-u-nu-latn",{timeZone:"Africa/Cairo",weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"});
+var fmtTime = new Intl.DateTimeFormat("ar-EG-u-nu-latn",{timeZone:"Africa/Cairo",hour:"2-digit",minute:"2-digit",hour12:false});
+var fmtDayOnly = new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"});
+
+function cairoDay(d){ return fmtDayOnly.format(d); }
+function dayText(iso){ if(!iso) return "-"; return fmtDay.format(new Date(iso)); }
+function timeText(iso){ if(!iso) return "-"; return fmtTime.format(new Date(iso)); }
+
+document.getElementById("pw").addEventListener("keydown",function(e){ if(e.key==="Enter") login(); });
+
+(function init(){
+  var saved = sessionStorage.getItem(PW_KEY);
+  if(saved){ showDash(); loadData(); }
+})();
+
+function showLoginError(msg){
+  var el = document.getElementById("loginError");
+  el.textContent = msg;
+  el.style.display = "block";
+}
+
+function login(){
+  var pw = document.getElementById("pw").value.trim();
+  if(!pw){ showLoginError("اكتب كلمة السر الأول."); return; }
+  var btn = document.getElementById("loginBtn");
+  btn.disabled = true;
+  document.getElementById("loginError").style.display = "none";
+  fetch(API_URL,{
+    method:"POST",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({action:"admin",password:pw})
+  }).then(function(r){ return r.json(); }).then(function(res){
+    btn.disabled = false;
+    if(res.ok){
+      sessionStorage.setItem(PW_KEY,pw);
+      allRecords = res.records || [];
+      showDash();
+      render();
+      document.getElementById("foot").textContent = "آخر تحديث: " + timeText(new Date().toISOString()) + " • إجمالي الحركات في الشيت: " + res.total + (res.total > res.count ? " (بيعرض آخر " + res.count + ")" : "");
+    } else {
+      handleError(res, true);
+    }
+  }).catch(function(){
+    btn.disabled = false;
+    showLoginError("❌ تعذر الاتصال بالسيرفر. اتأكد من النت وجرب تاني.");
+  });
+}
+
+function handleError(res, atLogin){
+  var m = {
+    wrong_password:"❌ كلمة السر غلط.",
+    locked:"⛔ محاولات كتير غلط. استنى 10 دقايق وجرب تاني.",
+    not_configured:"⚠️ السكريبت لسه مش مظبوط: شغّل setupAdmin مرة واحدة في Apps Script.",
+    bad_type:"⚠️ السكريبت الجديد لسه ما اتعملوش نشر. في Apps Script: Manage deployments ← القلم ← New version ← Deploy.",
+    server_error:"❌ حصل خطأ في السيرفر. جرب تاني."
+  }[res.error] || ("❌ " + res.error);
+  if(atLogin){ showLoginError(m); }
+  else if(res.error === "wrong_password" || res.error === "locked"){
+    sessionStorage.removeItem(PW_KEY);
+    document.getElementById("dash").style.display = "none";
+    document.getElementById("loginOverlay").style.display = "flex";
+    showLoginError(m);
+  } else {
+    document.getElementById("state").textContent = m;
+    document.getElementById("state").style.display = "block";
+    document.getElementById("tbl").style.display = "none";
+  }
+}
+
+function showDash(){
+  document.getElementById("loginOverlay").style.display = "none";
+  document.getElementById("dash").style.display = "block";
+}
+
+function logout(){
+  sessionStorage.removeItem(PW_KEY);
+  location.reload();
+}
+
+function loadData(){
+  var pw = sessionStorage.getItem(PW_KEY);
+  if(!pw) return;
+  document.getElementById("state").textContent = "⏳ جاري جلب البيانات من السحابة...";
+  document.getElementById("state").style.display = "block";
+  document.getElementById("tbl").style.display = "none";
+  fetch(API_URL,{
+    method:"POST",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({action:"admin",password:pw})
+  }).then(function(r){ return r.json(); }).then(function(res){
+    if(!res.ok){ handleError(res,false); return; }
+    allRecords = res.records || [];
+    render();
+    document.getElementById("foot").textContent = "آخر تحديث: " + timeText(new Date().toISOString()) + " • إجمالي الحركات في الشيت: " + res.total + (res.total > res.count ? " (بيعرض آخر " + res.count + ")" : "");
+  }).catch(function(){
+    document.getElementById("state").textContent = "❌ تعذر الاتصال بالسيرفر. اتأكد من النت واضغط تحديث.";
+  });
+}
+
+function setDay(d){
+  document.getElementById("day").value = d;
+  document.getElementById("chipAll").classList.toggle("on", d === "");
+  document.getElementById("chipToday").classList.toggle("on", d !== "" && d === cairoDay(new Date()));
+  render();
+}
+
+function filtered(){
+  var q = document.getElementById("q").value.trim().toLowerCase();
+  var d = document.getElementById("day").value;
+  var t = document.getElementById("ftype").value;
+  return allRecords.filter(function(r){
+    if(q && (r.name || "").toLowerCase().indexOf(q) === -1 && (r.id || "").indexOf(q) === -1) return false;
+    if(d && r.day !== d) return false;
+    if(t && r.type !== t) return false;
+    return true;
+  });
+}
+
+function render(){
+  shown = filtered();
+  var inC = 0, outC = 0, workers = {};
+  var tb = document.getElementById("tbody");
+  tb.textContent = "";
+
+  shown.forEach(function(r){
+    if(r.type === "حضور") inC++;
+    if(r.type === "انصراف") outC++;
+    workers[r.id || r.name] = 1;
+
+    var tr = document.createElement("tr");
+
+    var tdWho = document.createElement("td");
+    tdWho.className = "who-cell c-who";
+    var b = document.createElement("b"); b.textContent = r.name || "-";
+    var s = document.createElement("span"); s.textContent = "ID " + (r.id || "-");
+    tdWho.appendChild(b); tdWho.appendChild(s);
+
+    var tdType = document.createElement("td");
+    tdType.className = "c-type";
+    var badge = document.createElement("span");
+    badge.className = "badge " + (r.type === "حضور" ? "badge-in" : "badge-out");
+    badge.textContent = r.type || "-";
+    tdType.appendChild(badge);
+
+    var tdDay = document.createElement("td"); tdDay.className = "c-day"; tdDay.textContent = dayText(r.ts);
+    var tdTime = document.createElement("td"); tdTime.className = "c-time"; tdTime.textContent = timeText(r.ts);
+    var tdDist = document.createElement("td"); tdDist.className = "c-dist"; tdDist.dir = "ltr"; tdDist.textContent = r.distance || "-";
+
+    var tdImg = document.createElement("td");
+    tdImg.className = "c-img";
+    if(r.image && r.image.indexOf("http") === 0){
+      var a = document.createElement("a");
+      a.href = r.image; a.target = "_blank"; a.rel = "noopener";
+      a.className = "photo-link"; a.textContent = "🖼️ عرض";
+      tdImg.appendChild(a);
+    } else {
+      var sp = document.createElement("span"); sp.className = "nophoto"; sp.textContent = "لا توجد";
+      tdImg.appendChild(sp);
+    }
+
+    tr.appendChild(tdWho); tr.appendChild(tdType); tr.appendChild(tdDay);
+    tr.appendChild(tdTime); tr.appendChild(tdDist); tr.appendChild(tdImg);
+    tb.appendChild(tr);
+  });
+
+  document.getElementById("cTotal").textContent = shown.length;
+  document.getElementById("cIn").textContent = inC;
+  document.getElementById("cOut").textContent = outC;
+  document.getElementById("cWorkers").textContent = Object.keys(workers).length;
+
+  // موجودين دلوقتي = آخر حركة النهاردة لكل عامل هي حضور
+  var today = cairoDay(new Date());
+  var last = {};
+  allRecords.forEach(function(r){ if(r.day === today && r.ts && (!last[r.id] || r.ts > last[r.id].ts)) last[r.id] = r; });
+  var inside = [];
+  Object.keys(last).forEach(function(k){ if(last[k].type === "حضور") inside.push(last[k].name + (last[k].id ? " (" + last[k].id + ")" : "")); });
+  var box = document.getElementById("insideBox");
+  if(inside.length){
+    box.textContent = "🟢 موجودين دلوقتي: " + inside.length + " — " + inside.join("، ");
+    box.style.display = "block";
+  } else {
+    box.style.display = "none";
+  }
+
+  if(shown.length === 0){
+    document.getElementById("state").textContent = allRecords.length === 0 ? "مفيش أي حركات مسجلة لسه في الشيت." : "مفيش نتايج بالفلتر ده.";
+    document.getElementById("state").style.display = "block";
+    document.getElementById("tbl").style.display = "none";
+  } else {
+    document.getElementById("state").style.display = "none";
+    document.getElementById("tbl").style.display = "table";
+  }
+}
+
+function exportCSV(){
+  if(!shown.length){ alert("⚠️ مفيش بيانات في الجدول عشان تتصدر."); return; }
+  var lines = ["اسم العامل;رقم العامل;الحركة;اليوم;الوقت;المسافة;رابط الصورة"];
+  shown.forEach(function(r){
+    var cells = [r.name || "", r.id || "", r.type || "", dayText(r.ts), timeText(r.ts), r.distance || "", (r.image && r.image.indexOf("http") === 0) ? r.image : ""];
+    lines.push(cells.map(function(c){ return '"' + String(c).replace(/"/g,'""') + '"'; }).join(";"));
+  });
+  var blob = new Blob(["\uFEFF" + lines.join("\r\n")], {type:"text/csv;charset=utf-8;"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "حضور_ترسانة_سفاجا_" + cairoDay(new Date()) + ".csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+</script>
+</body>
+</html>
