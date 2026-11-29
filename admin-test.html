@@ -47,6 +47,11 @@ tbody tr:last-child td{border-bottom:none}
 .photo-link{background:#e3f2fd;color:var(--primary);padding:7px 12px;border-radius:7px;text-decoration:none;font-weight:bold;font-size:12px;display:inline-block}
 .nophoto{color:#aaa;font-size:12px}
 #state{padding:26px 16px;text-align:center;font-weight:bold;color:var(--primary);font-size:15px;line-height:1.8}
+.tabs{display:flex;gap:8px;margin:14px 0 0}
+.tabs button{flex:1;padding:12px;border:none;border-radius:10px;background:#e3f2fd;color:var(--primary);font-weight:bold;font-size:15px;cursor:pointer;font-family:inherit}
+.tabs button.on{background:var(--primary);color:#fff}
+#payView{display:none}
+.num{font-variant-numeric:tabular-nums}
 .foot{text-align:center;color:#8a94a6;font-size:12px;margin:14px 0 6px;line-height:1.7}
 @media(max-width:520px){
   .header h2{font-size:17px}
@@ -97,6 +102,33 @@ tbody tr:last-child td{border-bottom:none}
     </div>
   </div>
 
+  <div class="tabs">
+    <button id="tabLog" class="on" onclick="showTab('log')">📋 الحركات</button>
+    <button id="tabPay" onclick="showTab('pay')">💰 الأجور الأسبوعية</button>
+  </div>
+
+  <div id="payView">
+    <div class="filters">
+      <select id="paySel" onchange="loadPay()"></select>
+    </div>
+    <div class="stats">
+      <div class="stat-card in"><h4>إجمالي الأجور</h4><p id="pTotal">0</p></div>
+      <div class="stat-card"><h4>ساعات الشغل</h4><p id="pHours">0</p></div>
+      <div class="stat-card who"><h4>ساعات أوفر</h4><p id="pOt">0</p></div>
+      <div class="stat-card out"><h4>أيام غياب</h4><p id="pAbs">0</p></div>
+    </div>
+    <div class="table-wrap">
+      <div id="payState">⏳ جاري الحساب...</div>
+      <table id="payTbl" style="display:none">
+        <thead><tr><th>العامل</th><th>الأجر اليومي</th><th>حضور</th><th>غياب</th><th>ساعات</th><th>أوفر</th><th>إجازة</th><th>إصابة</th><th>الأجر</th></tr></thead>
+        <tbody id="payBody"></tbody>
+      </table>
+    </div>
+    <div class="foot" id="payFoot"></div>
+    <div style="text-align:center"><button class="chip" onclick="exportPay()">📥 تصدير كشف الأجور</button></div>
+  </div>
+
+  <div id="logView">
   <div class="stats">
     <div class="stat-card"><h4>الحركات (حسب الفلتر)</h4><p id="cTotal">0</p></div>
     <div class="stat-card in"><h4>حضور</h4><p id="cIn">0</p></div>
@@ -135,6 +167,7 @@ tbody tr:last-child td{border-bottom:none}
     </table>
   </div>
   <div class="foot" id="foot"></div>
+  </div>
 </div>
 
 <script>
@@ -242,6 +275,68 @@ function loadData(){
   }).catch(function(){
     document.getElementById("state").textContent = "❌ تعذر الاتصال بالسيرفر. اتأكد من النت واضغط تحديث.";
   });
+}
+
+var payData=null;
+function showTab(t){
+  document.getElementById("logView").style.display = t==="log" ? "block":"none";
+  document.getElementById("payView").style.display = t==="pay" ? "block":"none";
+  document.getElementById("tabLog").classList.toggle("on", t==="log");
+  document.getElementById("tabPay").classList.toggle("on", t==="pay");
+  if(t==="pay" && !payData) loadPay();
+}
+function loadPay(){
+  var pw = sessionStorage.getItem(PW_KEY);
+  if(!pw) return;
+  var sel = document.getElementById("paySel");
+  document.getElementById("payState").textContent = "⏳ جاري الحساب...";
+  document.getElementById("payState").style.display = "block";
+  document.getElementById("payTbl").style.display = "none";
+  fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({action:"payroll",password:pw,payDate:sel.value||""})
+  }).then(function(r){return r.json();}).then(function(res){
+    if(!res.ok){
+      document.getElementById("payState").textContent = res.error==="bad_type" ? "⚠️ السكريبت لسه ما اتعملوش نشر بالنسخة الجديدة." : "❌ " + res.error;
+      return;
+    }
+    payData = res;
+    if(!sel.options.length){
+      res.payDates.forEach(function(d,i){
+        var o=document.createElement("option"); o.value=d;
+        o.textContent="أسبوع ينتهي يوم الصرف " + d + (i===0 && d>cairoDay(new Date()) ? " (جاري)" : "");
+        sel.appendChild(o);
+      });
+    }
+    sel.value = res.payDate;
+    renderPay(res);
+  }).catch(function(){ document.getElementById("payState").textContent = "❌ تعذر الاتصال بالسيرفر."; });
+}
+function renderPay(res){
+  var tb=document.getElementById("payBody"); tb.textContent="";
+  res.workers.forEach(function(w){
+    var tr=document.createElement("tr");
+    var cells=[w.name+" ("+w.id+")", w.wage===null||w.wage===undefined?"⚠️ ناقص":w.wage, w.attended, w.absent, w.hours, w.ot, w.leavePaid+w.leaveUnpaid, w.injury, w.total];
+    cells.forEach(function(c,i){ var td=document.createElement("td"); td.textContent=c; if(i===8) td.style.fontWeight="bold"; tr.appendChild(td); });
+    tb.appendChild(tr);
+  });
+  document.getElementById("pTotal").textContent = res.sum.total;
+  document.getElementById("pHours").textContent = res.sum.hours;
+  document.getElementById("pOt").textContent = res.sum.ot;
+  document.getElementById("pAbs").textContent = res.sum.absent;
+  document.getElementById("payFoot").textContent = "الفترة: " + res.start + " إلى " + res.payDate + (res.complete ? "" : " (لسه مخلصتش)") + " • الأجر = أيام الشغل + الإجازات المدفوعة + نص أجر الإصابة + المواصلات";
+  document.getElementById("payState").style.display="none";
+  document.getElementById("payTbl").style.display="table";
+}
+function exportPay(){
+  if(!payData){return;}
+  var lines=["العامل;الرقم;الأجر اليومي;حضور;غياب;ساعات;أوفر;إجازة;إصابة;الأجر"];
+  payData.workers.forEach(function(w){
+    var c=[w.name,w.id,w.wage===null||w.wage===undefined?"":w.wage,w.attended,w.absent,w.hours,w.ot,w.leavePaid+w.leaveUnpaid,w.injury,w.total];
+    lines.push(c.map(function(x){return '"'+String(x).replace(/"/g,'""')+'"';}).join(";"));
+  });
+  var blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8;"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="كشف_أجور_"+payData.payDate+".csv"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
 }
 
 function setDay(d){
