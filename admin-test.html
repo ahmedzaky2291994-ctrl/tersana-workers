@@ -325,10 +325,13 @@ function renderPay(res){
     row(c,"أيام الغياب",w.absent);
     row(c,"ساعات الشغل",w.hours);
     row(c,"ساعات إضافية",w.ot);
-    row(c,"أيام الإجازة",w.leavePaid+w.leaveUnpaid);
+    row(c,"المحافظة", w.gov ? w.gov : "⚠️ مش مكتوبة");
+    row(c,"أيام الإجازة",w.travel+w.leaveUnpaid);
+    if(w.travel) row(c,"يوم سفر مدفوع", w.travel);
+    if(w.transport || w.travel) row(c,"بدل المواصلات", (w.transportAmt===null||w.transportAmt===undefined) ? "⚠️ المحافظة مش في تاب المواصلات" : w.transport+" ج");
     if(w.injury) row(c,"إصابة عمل (أيام)",w.injury);
     var m=document.createElement("div"); m.className="m";
-    var ms=document.createElement("span"); ms.textContent="💰 المستحق"; var mb=document.createElement("b"); mb.textContent=w.total+" ج";
+    var ms=document.createElement("span"); ms.textContent="💰 المستحق (أجر + بدل)"; var mb=document.createElement("b"); mb.textContent=w.total+" ج";
     m.appendChild(ms); m.appendChild(mb); c.appendChild(m);
     box.appendChild(c);
   });
@@ -336,14 +339,14 @@ function renderPay(res){
   document.getElementById("pHours").textContent = res.sum.hours;
   document.getElementById("pOt").textContent = res.sum.ot;
   document.getElementById("pAbs").textContent = res.sum.absent;
-  document.getElementById("payFoot").textContent = "الأسبوع من " + res.start + " إلى " + res.payDate + (res.complete ? "" : " (لسه مخلصش)") + " • المستحق = أيام الشغل + الإجازات بأجر + نص أجر الإصابة + المواصلات";
+  document.getElementById("payFoot").textContent = "الأسبوع من " + res.start + " إلى " + res.payDate + (res.complete ? "" : " (لسه مخلصش)") + " • المستحق = أيام الشغل + يوم السفر + بدل المواصلات (مع الإجازة بس) + نص أجر الإصابة";
   document.getElementById("payState").style.display="none";
 }
 function exportPay(){
   if(!payData){return;}
-  var lines=["العامل;الرقم;الأجر اليومي;حضور;غياب;ساعات;أوفر;إجازة;إصابة;الأجر"];
+  var lines=["العامل;الرقم;الأجر اليومي;حضور;غياب;ساعات;أوفر;إجازة;إصابة;بدل المواصلات;المستحق"];
   payData.workers.forEach(function(w){
-    var c=[w.name,w.id,w.wage===null||w.wage===undefined?"":w.wage,w.attended,w.absent,w.hours,w.ot,w.leavePaid+w.leaveUnpaid,w.injury,w.total];
+    var c=[w.name,w.id,w.wage===null||w.wage===undefined?"":w.wage,w.attended,w.absent,w.hours,w.ot,w.travel+w.leaveUnpaid,w.injury,w.transport,w.total];
     lines.push(c.map(function(x){return '"'+String(x).replace(/"/g,'""')+'"';}).join(";"));
   });
   var blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8;"});
