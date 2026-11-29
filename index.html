@@ -51,6 +51,21 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
 .h-row{display:flex;justify-content:space-between;align-items:center;background:#fff;margin:8px 15px;padding:12px 14px;border-radius:12px;font-size:14px}
 .h-row .d{font-weight:bold;color:#1f2937}.h-row .t{color:#6b7280;font-size:12px;margin-top:3px}.h-row .h{font-weight:bold;color:#2563eb}
 .h-sec{margin:16px 18px 4px;font-weight:bold;color:#1f2937;font-size:14px}
+
+.bx{background:#fff;margin:12px 15px;padding:16px;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.bx.who{background:#2563eb;color:#fff;text-align:center}
+.who-n{font-size:20px;font-weight:bold}.who-s{font-size:13px;opacity:.9;margin-top:4px}
+.bx-t{font-weight:bold;color:#1f2937;font-size:15px;margin-bottom:8px}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f5f9;font-size:14px;color:#4b5563}
+.kv b{font-size:17px;color:#1f2937}
+.money{display:flex;justify-content:space-between;align-items:center;margin-top:12px;background:#ecfdf5;border-radius:12px;padding:12px 14px;color:#065f46;font-weight:bold}
+.money b{font-size:24px}
+.note{margin-top:10px;font-size:12px;color:#6b7280;line-height:1.8}
+.wk{background:#fff;margin:10px 15px;padding:14px 16px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.wk-h{font-weight:bold;color:#1f2937;font-size:14px;margin-bottom:6px}
+.wk-st{font-size:12px;font-weight:bold;margin-bottom:8px}
+.wk .kv{padding:6px 0;font-size:13px}.wk .kv b{font-size:15px}
+.wk .money{margin-top:8px;padding:9px 12px}.wk .money b{font-size:19px}
 .h-m{display:flex;justify-content:center;align-items:center;gap:18px;margin:12px;font-weight:bold}
 .h-m button{border:none;background:#fff;border-radius:50%;width:36px;height:36px;font-size:16px}
 </style>
@@ -105,19 +120,28 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
 
 <div class="hist" id="hist">
   <div class="h-top"><b>سجل بصماتي</b><button type="button" onclick="closeH()">إغلاق ✕</button></div>
-  <div class="h-m"><button type="button" onclick="chM(-1)">›</button><span id="hMon"></span><button type="button" onclick="chM(1)">‹</button></div>
-  <div class="h-sum">
-    <div class="h-c"><span>أيام الحضور</span><b id="hDays">-</b></div>
-    <div class="h-c"><span>أيام الغياب</span><b id="hAbs" style="color:#b91c1c">-</b></div>
-    <div class="h-c"><span>ساعات الشغل</span><b id="hHrs">-</b></div>
-    <div class="h-c"><span>ساعات أوفر تايم</span><b id="hOt">-</b></div>
-    <div class="h-c"><span>أيام الإجازة</span><b id="hLv">-</b></div>
-    <div class="h-c" id="hPayBox"><span>أجر الشهر (جنيه)</span><b id="hPay">-</b></div>
+
+  <div class="bx who">
+    <div class="who-n" id="hWho">-</div>
+    <div class="who-s" id="hWhoS"></div>
   </div>
-  <div id="hNote" style="margin:0 15px 6px;font-size:12px;color:#6b7280;line-height:1.7"></div>
-  <div class="h-sec" id="hWeeksT" style="display:none">الأجر الأسبوعي (الصرف يوم الخميس)</div>
+  <div class="h-m"><button type="button" onclick="chM(-1)">›</button><span id="hMon"></span><button type="button" onclick="chM(1)">‹</button></div>
+
+  <div class="bx">
+    <div class="bx-t">📅 ملخص الشهر</div>
+    <div class="kv"><span>أيام الحضور</span><b id="hDays">-</b></div>
+    <div class="kv"><span>أيام الغياب</span><b id="hAbs" style="color:#b91c1c">-</b></div>
+    <div class="kv"><span>ساعات الشغل</span><b id="hHrs">-</b></div>
+    <div class="kv"><span>منها ساعات إضافية (أوفر تايم)</span><b id="hOt">-</b></div>
+    <div class="kv"><span>أيام الإجازة</span><b id="hLv">-</b></div>
+    <div class="money" id="hPayBox"><span>💰 فلوسك عن الشهر</span><b id="hPay">-</b></div>
+    <div id="hNote" class="note"></div>
+  </div>
+
+  <div class="h-sec" id="hWeeksT" style="display:none">💵 فلوسك كل أسبوع (الصرف يوم الخميس)</div>
   <div id="hWeeks"></div>
-  <div class="h-sec">أيام الشهر</div>
+
+  <div class="h-sec">🗓️ تفاصيل كل يوم</div>
   <div id="hList"></div>
 </div>
 <div class="nav">
@@ -168,48 +192,64 @@ function logs(){
 }
 function closeH(){document.getElementById('hist').style.display='none'}
 function chM(d){hM+=d;if(hM>12){hM=1;hY++}if(hM<1){hM=12;hY--}loadH()}
+function dTxt(ds){try{return new Date(ds+'T12:00:00').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'})}catch(e){return ds}}
 function loadH(){
   var mo=hY+"-"+("0"+hM).slice(-2);
   document.getElementById('hMon').innerText=mo;
-  document.getElementById('hDays').innerText="-";document.getElementById('hHrs').innerText="-";document.getElementById('hAbs').innerText="-";document.getElementById('hOt').innerText="-";document.getElementById('hLv').innerText="-";document.getElementById('hPay').innerText="-";document.getElementById('hNote').innerText="";document.getElementById('hWeeks').innerHTML="";document.getElementById('hWeeksT').style.display='none';
+  document.getElementById('hWho').innerText=sName||'-';
+  document.getElementById('hWhoS').innerText='رقم العامل: '+sId+(sJob?' • '+sJob:'');
+  ['hDays','hHrs','hAbs','hOt','hLv','hPay'].forEach(function(i){document.getElementById(i).innerText='-'});
+  document.getElementById('hNote').innerText="";document.getElementById('hWeeks').innerHTML="";document.getElementById('hWeeksT').style.display='none';
   document.getElementById('hList').innerHTML='<div class="h-row">⏳ جاري التحميل...</div>';
   fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'history',id:sId,pin:sPin,month:mo})}).then(function(r){return r.json()}).then(function(r){
     if(!r.ok){document.getElementById('hList').innerHTML='<div class="h-row">❌ '+(r.error==='wrong_id_or_pin'?'رقم العامل أو الرقم السري غلط':r.error)+'</div>';return}
-    document.getElementById('hDays').innerText=r.daysAttended;
-    document.getElementById('hHrs').innerText=r.totalHours;
-    document.getElementById('hAbs').innerText=(r.daysAbsent===undefined?'-':r.daysAbsent);
-    document.getElementById('hOt').innerText=r.overtimeHours;
-    document.getElementById('hLv').innerText=(r.leaveDays||0)+((r.injuryDays||0)?' + '+r.injuryDays+' إصابة':'');
+    if(r.name)document.getElementById('hWho').innerText=r.name;
     var sp=r.showPay!==false;
-    document.getElementById('hPayBox').style.display=sp?'block':'none';
+    document.getElementById('hDays').innerText=r.daysAttended;
+    document.getElementById('hAbs').innerText=(r.daysAbsent===undefined?'-':r.daysAbsent);
+    document.getElementById('hHrs').innerText=r.totalHours+' ساعة';
+    document.getElementById('hOt').innerText=r.overtimeHours+' ساعة';
+    var lv=(r.leaveDays||0)+' يوم';if(r.injuryDays)lv+=' + '+r.injuryDays+' إصابة عمل';
+    document.getElementById('hLv').innerText=lv;
+    document.getElementById('hPayBox').style.display=sp?'flex':'none';
     var note=[];
     if(sp){
-      document.getElementById('hPay').innerText=r.wageMissing?'-':r.totalPay;
-      if(r.wageMissing)note.push('الأجر اليومي لسه مش مكتوب لك عند الإدارة، فالأجر مش بيتحسب.');
-      else{note.push('أجرك اليومي: '+r.wage+' جنيه لـ 8 ساعات.');if(r.transport)note.push('منهم مواصلات '+r.transport+'.')}
+      document.getElementById('hPay').innerText=r.wageMissing?'-':r.totalPay+' ج';
+      if(r.wageMissing)note.push('الأجر اليومي لسه مش مكتوب لك عند الإدارة، فالفلوس مش بتتحسب.');
+      else note.push('أجرك اليومي: '+r.wage+' جنيه لـ 8 ساعات.'+(r.transport?' منهم مواصلات '+r.transport+' جنيه.':''));
     }
-    note.push('ساعات الشغل المطلوبة لحد النهارده: '+r.requiredHours+'. الأيام اللي ناقصها انصراف مش بتتحسب.');
-    if(r.leaveUnpaid)note.push('فيه '+r.leaveUnpaid+' يوم إجازة بدون أجر (لسه مكمّلتش أيام الشغل المطلوبة).');
+    note.push('الأيام اللي ناقصها تسجيل انصراف مش بتتحسب.');
+    if(r.leaveUnpaid)note.push('فيه '+r.leaveUnpaid+' يوم إجازة بدون أجر (لسه مكمّلتش الأيام المطلوبة).');
     document.getElementById('hNote').innerText=note.join(' ');
+
     var wk="";
     (r.weeks||[]).forEach(function(w){
-      var sub='حضور '+w.attended+' • غياب '+w.absent+' • ساعات '+w.hours+' • أوفر '+w.ot+((w.leavePaid+w.leaveUnpaid)?' • إجازة '+(w.leavePaid+w.leaveUnpaid):'')+(w.injury?' • إصابة '+w.injury:'');
-      wk+='<div class="h-row"><div><div class="d">'+w.start+' ← '+w.end+'</div><div class="t">'+sub+'</div></div><div class="h" style="color:'+(w.complete?'#166534':'#b45309')+'">'+(sp&&!r.wageMissing?w.total+' ج'+(w.complete?'':' (جاري)'):(w.complete?'':'(جاري)'))+'</div></div>';
+      var lvw=w.leavePaid+w.leaveUnpaid;
+      wk+='<div class="wk"><div class="wk-h">من '+dTxt(w.start)+' إلى '+dTxt(w.end)+'</div>'+
+        '<div class="wk-st" style="color:'+(w.complete?'#166534':'#b45309')+'">'+(w.complete?'✔ أسبوع منتهي، الصرف '+dTxt(w.end):'⏳ الأسبوع لسه شغال')+'</div>'+
+        '<div class="kv"><span>أيام الحضور</span><b>'+w.attended+'</b></div>'+
+        '<div class="kv"><span>ساعات الشغل</span><b>'+w.hours+'</b></div>'+
+        '<div class="kv"><span>ساعات إضافية</span><b>'+w.ot+'</b></div>'+
+        (w.absent?'<div class="kv"><span>أيام الغياب</span><b style="color:#b91c1c">'+w.absent+'</b></div>':'')+
+        (lvw?'<div class="kv"><span>أيام الإجازة</span><b>'+lvw+'</b></div>':'')+
+        (w.injury?'<div class="kv"><span>إصابة عمل</span><b>'+w.injury+'</b></div>':'')+
+        (sp&&!r.wageMissing?'<div class="money"><span>💰 فلوس الأسبوع</span><b>'+w.total+' ج</b></div>':'')+'</div>';
     });
     if(wk){document.getElementById('hWeeks').innerHTML=wk;document.getElementById('hWeeksT').style.display='block'}
+
     var h="";
     (r.days||[]).forEach(function(d){
       var st=d.status,lab,col='#2563eb',tt;
-      if(st==='absent'){lab='غياب';col='#b91c1c';tt='لم يسجل حضور'}
+      if(st==='absent'){lab='غياب';col='#b91c1c';tt='ما سجلش حضور'}
       else if(st==='off'){lab='إجازة أسبوعية';col='#6b7280';tt='يوم إجازة'}
-      else if(st==='leave_paid'){lab='إجازة مدفوعة';col='#166534';tt='إجازة'}
+      else if(st==='leave_paid'){lab='إجازة بأجر';col='#166534';tt='إجازة'}
       else if(st==='leave_unpaid'){lab='إجازة بدون أجر';col='#6b7280';tt='إجازة'}
-      else if(st==='injury'){lab='إصابة عمل';col='#b45309';tt='إجازة مرضية (نصف الأجر)'}
-      else if(st==='no_out'){lab='ناقص انصراف';col='#b45309';tt='دخول '+(d["in"]||'-')+' • لم يسجل خروج'}
-      else if(st==='open'){lab='لسه شغال';col='#16a34a';tt='دخول '+(d["in"]||'-')}
-      else{lab=(d.hours===null?'-':d.hours+' س');tt='دخول '+(d["in"]||'-')+' • خروج '+(d.out||'-')}
-      if(sp&&!r.wageMissing&&d.pay)tt+=' • '+d.pay+' ج';
-      h+='<div class="h-row"><div><div class="d">'+d.date+'</div><div class="t">'+tt+'</div></div><div class="h" style="color:'+col+'">'+lab+'</div></div>';
+      else if(st==='injury'){lab='إصابة عمل';col='#b45309';tt='إجازة مرضية (نص الأجر)'}
+      else if(st==='no_out'){lab='ناقص انصراف';col='#b45309';tt='دخل '+(d["in"]||'-')+' • ما سجلش خروج'}
+      else if(st==='open'){lab='لسه شغال';col='#16a34a';tt='دخل '+(d["in"]||'-')}
+      else{lab=(d.hours===null?'-':d.hours+' ساعة');tt='دخل '+(d["in"]||'-')+' • خرج '+(d.out||'-')}
+      if(sp&&!r.wageMissing&&d.pay)tt+=' • أجر اليوم '+d.pay+' ج';
+      h+='<div class="h-row"><div><div class="d">'+dTxt(d.date)+'</div><div class="t">'+tt+'</div></div><div class="h" style="color:'+col+'">'+lab+'</div></div>';
     });
     document.getElementById('hList').innerHTML=h||'<div class="h-row">لا يوجد سجل في هذا الشهر</div>';
   }).catch(function(){document.getElementById('hList').innerHTML='<div class="h-row">⚠️ فشل الاتصال</div>'});
