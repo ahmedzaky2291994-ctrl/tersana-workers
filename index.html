@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v10 - بصمة العمال - نسخة تجربة: شريط تحت + زرار + + بصمة بالكاميرا. الملف ده جديد ومش بديل عن index.html -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -37,9 +38,23 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
 .m-box{background:#fff;padding:20px;border-radius:14px;width:88%;max-width:350px;text-align:right}
 .m-box input{width:100%;padding:10px;margin:5px 0 12px;border:1px solid #ccc;border-radius:8px;font-size:14px}
 .s-btn{width:100%;background:#2563eb;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold;font-size:15px}
-.nav{position:fixed;bottom:0;left:0;width:100%;background:#fff;display:flex;padding:8px 0;border-top:1px solid #eee;z-index:999}
-.n-item{text-align:center;font-size:11px;color:#64748b;cursor:pointer;flex:1}
+.nav{position:fixed;bottom:0;left:0;width:100%;background:#fff;display:flex;align-items:center;justify-content:space-around;padding:6px 0 8px;border-top:1px solid #eee;z-index:999;box-shadow:0 -2px 10px rgba(0,0,0,.04)}
+.n-item{text-align:center;font-size:11px;color:#64748b;cursor:pointer;flex:1;line-height:1.5;padding:4px 0}
 .n-item.active{color:#2563eb;font-weight:bold}
+.fab{width:58px;height:58px;flex:0 0 58px;border-radius:50%;background:#2563eb;color:#fff;border:4px solid #fff;font-size:30px;line-height:1;font-weight:bold;margin-top:-24px;box-shadow:0 6px 16px rgba(37,99,235,.45);cursor:pointer}
+.today{margin:6px 0 2px;text-align:right;font-size:13px;color:#374151}
+.tline{padding:4px 0;border-bottom:1px dashed #eef2f7}
+.tline:last-child{border-bottom:none}
+.hint{background:#eff6ff;color:#1d4ed8;border-radius:10px;padding:10px;font-size:13px;margin-top:10px;line-height:1.7}
+.card2{background:#fff;margin:12px 15px;padding:16px;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;align-items:flex-end;justify-content:center}
+.sheet-box{background:#fff;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:16px 16px 22px;max-height:92vh;overflow:auto}
+.sheet-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:16px;font-weight:bold;color:#1f2937}
+.sheet-top button{border:none;background:#f3f4f6;border-radius:10px;width:34px;height:34px;font-size:16px}
+.cam-wrap{display:flex;justify-content:center;margin-bottom:8px}
+.cam-ph{width:140px;height:140px;border-radius:50%;border:3px dashed #cbd5e1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#94a3b8;padding:12px}
+.menu-item{display:block;width:100%;text-align:right;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;font-size:15px;font-weight:bold;color:#1f2937;margin-bottom:10px;font-family:inherit}
+.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:10001;display:none;max-width:90%;text-align:center}
 
 .hist{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#f4f6f9;z-index:9998;overflow:auto;padding-bottom:30px}
 .h-top{display:flex;align-items:center;justify-content:space-between;background:#fff;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
@@ -95,15 +110,44 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
     <div>🕒 <span id="inTxt">جاهز لتسجيل الحضور</span></div>
     <div>📍 Zone 1 - ترسانة جنوب البحر الأحمر</div>
   </div>
-  <video id="video" autoplay playsinline muted></video>
-  <img id="preview" alt="صورة">
-  <button type="button" class="cam-btn" id="camBtn" onclick="cam()">📸 تشغيل الكاميرا لالتقاط السيلفي</button>
-  <div class="row">
-    <button type="button" class="btn btn-in" id="bIn" onclick="send('حضور')">تسجيل حضور</button>
-    <button type="button" class="btn btn-out" id="bOut" onclick="send('انصراف')">تسجيل انصراف</button>
-  </div>
-  <div id="msg"></div>
+  <div class="today" id="todayBox"></div>
+  <div class="hint">دوس <b>+</b> اللي تحت عشان تسجل حضور أو انصراف</div>
 </div>
+
+<div class="card2">
+  <div class="bx-t">📅 الشهر ده</div>
+  <div class="kv"><span>أيام الحضور</span><b id="mDays">-</b></div>
+  <div class="kv"><span>ساعات الشغل</span><b id="mHrs">-</b></div>
+</div>
+
+<div class="sheet" id="punchSheet">
+  <div class="sheet-box">
+    <div class="sheet-top"><b>تسجيل البصمة</b><button type="button" onclick="closePunch()">✕</button></div>
+    <div class="cam-wrap">
+      <video id="video" autoplay playsinline muted></video>
+      <img id="preview" alt="صورة">
+      <div class="cam-ph" id="camPh">📷 شغّل الكاميرا والتقط سيلفي</div>
+    </div>
+    <button type="button" class="cam-btn" id="camBtn" onclick="cam()">📸 تشغيل الكاميرا</button>
+    <div class="row">
+      <button type="button" class="btn btn-in" id="bIn" onclick="send('حضور')">تسجيل حضور</button>
+      <button type="button" class="btn btn-out" id="bOut" onclick="send('انصراف')">تسجيل انصراف</button>
+    </div>
+    <div class="hint">الصورة إلزامية قبل تسجيل الحضور أو الانصراف.</div>
+    <div id="msg"></div>
+  </div>
+</div>
+
+<div class="sheet" id="menuSheet">
+  <div class="sheet-box">
+    <div class="sheet-top"><b>القائمة</b><button type="button" onclick="closeMenu()">✕</button></div>
+    <button type="button" class="menu-item" onclick="closeMenu();logs()">📊 سجل بصماتي</button>
+    <button type="button" class="menu-item" onclick="closeMenu();openM()">👤 بياناتي</button>
+    <button type="button" class="menu-item" onclick="location.reload()">🔄 تحديث الصفحة</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <div class="modal" id="modal">
   <div class="m-box">
@@ -144,13 +188,16 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
   <div id="hList"></div>
 </div>
 <div class="nav">
-  <div class="n-item active">👤<br>Schedule</div>
+  <div class="n-item active" onclick="window.scrollTo(0,0)">📅<br>الجدول</div>
   <div class="n-item" onclick="logs()">📊<br>سجل بصماتي</div>
-  <div class="n-item" onclick="openM()">⚙️<br>بياناتي</div>
+  <button type="button" class="fab" onclick="openPunch()">+</button>
+  <div class="n-item" onclick="openMenu()">☰<br>القائمة</div>
+  <div class="n-item" onclick="openM()">👤<br>بياناتي</div>
 </div>
 
 <script>
 var API_URL="https://script.google.com/macros/s/AKfycbya6to5WDi4p8U76uDse7nSA8FVR9MhijKmqu_c8KqAHMjaOo9rhChlKRutI_F6YkEr5g/exec";
+// ⚠️ MAX=10000 ده للتجربة من البيت. رجّعها 250 قبل أي عامل حقيقي.
 var LAT=26.684146,LON=33.933166,MAX=10000,img=null,camOn=false,tmr=null,sName="",sJob="",sDept="",sId="",sPin="";
 
 function g(k){try{return localStorage.getItem('p_'+k)}catch(e){return null}}
@@ -241,17 +288,68 @@ function loadH(){
 }
 
 function cam(){
-  var v=document.getElementById('video'),b=document.getElementById('camBtn'),p=document.getElementById('preview');
+  var v=document.getElementById('video'),b=document.getElementById('camBtn'),p=document.getElementById('preview'),ph=document.getElementById('camPh');
   if(!camOn){
     navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false}).then(function(st){
-      v.srcObject=st;v.play();camOn=true;p.style.display='none';v.style.display='block';b.innerText="📷 اضغط لالتقاط الصورة";
+      v.srcObject=st;v.play();camOn=true;p.style.display='none';v.style.display='block';if(ph)ph.style.display='none';b.innerText="📷 اضغط لالتقاط الصورة";
     }).catch(function(){document.getElementById('msg').innerText="⚠️ فعّل إذن الكاميرا"});
   }else{
     var c=document.createElement('canvas');c.width=300;c.height=300;c.getContext('2d').drawImage(v,0,0,300,300);
-    img=c.toDataURL('image/jpeg',0.7);p.src=img;p.style.display='block';v.style.display='none';
+    img=c.toDataURL('image/jpeg',0.7);p.src=img;p.style.display='block';v.style.display='none';if(ph)ph.style.display='none';
     v.srcObject.getTracks().forEach(function(t){t.stop()});camOn=false;b.innerText="🔄 إعادة التقاط الصورة";
     document.getElementById('msg').innerText="✅ الصورة جاهزة";
   }
+}
+
+function openPunch(){
+  if(!sName||!sId||!sPin){openM();return}
+  document.getElementById('msg').innerText="";
+  document.getElementById('punchSheet').style.display='flex';
+}
+function closePunch(){
+  document.getElementById('punchSheet').style.display='none';
+  var v=document.getElementById('video');
+  if(v&&v.srcObject){try{v.srcObject.getTracks().forEach(function(t){t.stop()})}catch(e){}}
+  camOn=false;
+}
+function openMenu(){document.getElementById('menuSheet').style.display='flex'}
+function closeMenu(){document.getElementById('menuSheet').style.display='none'}
+function toast(t){
+  var el=document.getElementById('toast'); if(!el) return;
+  el.textContent=t; el.style.display='block';
+  clearTimeout(window._tt); window._tt=setTimeout(function(){el.style.display='none'},2500);
+}
+function loadToday(){
+  if(!sId||!sPin) return;
+  var n=new Date(),mo=n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2);
+  var today=mo+"-"+("0"+n.getDate()).slice(-2);
+  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'history',id:sId,pin:sPin,month:mo})}).then(function(r){return r.json()}).then(function(r){
+    if(!r.ok) return;
+    var d=(r.days||[]).filter(function(x){return x.date===today})[0];
+    renderToday(d);
+    var a=document.getElementById('mDays'),b=document.getElementById('mHrs');
+    if(a) a.textContent=r.daysAttended+" يوم";
+    if(b) b.textContent=r.totalHours+" ساعة";
+    if(d && d.status==='open' && d.in){
+      var p=d.in.split(':');
+      var st=new Date(); st.setHours(Number(p[0]),Number(p[1]),0,0);
+      if(st.getTime()<Date.now()) startTimer(st.getTime());
+    }
+  }).catch(function(){});
+}
+function renderToday(d){
+  var box=document.getElementById('todayBox'); if(!box) return;
+  box.textContent='';
+  function line(t){var e=document.createElement('div');e.className='tline';e.textContent=t;box.appendChild(e);}
+  if(!d){ line('النهاردة: لسه ما سجلتش حضور'); return; }
+  if(d.status==='leave_unpaid'){ line('النهاردة: إجازة'); return; }
+  if(d.status==='injury'){ line('النهاردة: إصابة عمل'); return; }
+  if(d.status==='off'){ line('النهاردة: إجازة أسبوعية'); return; }
+  if(d.in) line('حضور: '+d.in);
+  if(d.out) line('انصراف: '+d.out);
+  if(d.status==='open') line('لسه شغال — متنساش تسجل انصراف');
+  if(d.status==='no_out') line('ناقص انصراف');
+  if(d.status==='present' && d.hours!==null) line('الساعات: '+d.hours);
 }
 
 
@@ -289,13 +387,14 @@ function send(type){
   navigator.geolocation.getCurrentPosition(function(pos){
     var d=Math.round(dist(LAT,LON,pos.coords.latitude,pos.coords.longitude)),t=new Date().toLocaleString('ar-EG');
     if(d<=MAX){
-      fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({workerId:sId,pin:sPin,name:lbl,type:type,time:t,distance:d,image:img})}).then(function(r){return r.json()}).then(function(res){
+      fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({workerId:sId,pin:sPin,name:lbl,type:type,time:t,distance:d,image:img,lat:pos.coords.latitude,lon:pos.coords.longitude})}).then(function(r){return r.json()}).then(function(res){
         if(!res.ok){
           m.innerText=(res.error==='wrong_id_or_pin')?"❌ رقم العامل أو الرقم السري غلط":"❌ اترفض: "+res.error;
           b1.disabled=b2.disabled=false;return;
         }
-        m.innerHTML="✅ تم تسجيل <b>"+type+"</b> ("+d+" متر)";
+        m.textContent="✅ تم تسجيل "+type+" ("+d+" متر)";
         img=null;document.getElementById('preview').style.display='none';document.getElementById('camBtn').innerText="📸 تشغيل الكاميرا";
+        var ph=document.getElementById('camPh'); if(ph) ph.style.display='flex';
         if(type==='حضور'){
           var st0=Date.now();s('st',String(st0));s('stTxt',"الحضور: "+new Date().toLocaleTimeString('ar-EG'));
           startTimer(st0);
@@ -303,6 +402,9 @@ function send(type){
           stopTimer();
         }
         b1.disabled=b2.disabled=false;
+        closePunch();
+        toast("✅ اتسجل "+type+" ("+d+" متر)");
+        loadToday();
       }).catch(function(){
         m.innerText="❌ فشل الإرسال، جرّب تاني";
         b1.disabled=b2.disabled=false;
@@ -319,6 +421,7 @@ function send(type){
 
 init();
 if(g('st')){startTimer(parseInt(g('st'),10))}
+loadToday();
 </script>
 </body>
 </html>
