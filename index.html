@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v10 - بصمة العمال - نسخة تجربة: شريط تحت + زرار + + بصمة بالكاميرا. الملف ده جديد ومش بديل عن index.html -->
+<!-- v11 - بصمة العمال: زرار واحد بس حسب الحالة (حضور / انصراف) زي تطبيق الشركة + الشريط وزرار + -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -55,6 +55,13 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
 .cam-ph{width:140px;height:140px;border-radius:50%;border:3px dashed #cbd5e1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#94a3b8;padding:12px}
 .menu-item{display:block;width:100%;text-align:right;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;font-size:15px;font-weight:bold;color:#1f2937;margin-bottom:10px;font-family:inherit}
 .toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:10001;display:none;max-width:90%;text-align:center}
+.big{width:100%;padding:18px;border:none;border-radius:14px;font-size:19px;font-weight:bold;color:#fff;cursor:pointer;font-family:inherit;margin-top:12px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.big-in{background:#16a34a}
+.big-out{background:#dc2626}
+.big:active{transform:scale(.99)}
+.ahint{font-size:12px;color:#8a94a6;margin-top:8px;text-align:center}
+.done{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;border-radius:12px;padding:14px;text-align:center;font-weight:bold;font-size:15px;margin-top:12px}
+.left{margin-top:6px;font-size:13px;color:#b45309;font-weight:bold;text-align:center}
 
 .hist{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#f4f6f9;z-index:9998;overflow:auto;padding-bottom:30px}
 .h-top{display:flex;align-items:center;justify-content:space-between;background:#fff;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
@@ -110,8 +117,9 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
     <div>🕒 <span id="inTxt">جاهز لتسجيل الحضور</span></div>
     <div>📍 Zone 1 - ترسانة جنوب البحر الأحمر</div>
   </div>
+  <div class="left" id="leftTxt"></div>
   <div class="today" id="todayBox"></div>
-  <div class="hint">دوس <b>+</b> اللي تحت عشان تسجل حضور أو انصراف</div>
+  <div id="actionBox"></div>
 </div>
 
 <div class="card2">
@@ -122,7 +130,7 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
 
 <div class="sheet" id="punchSheet">
   <div class="sheet-box">
-    <div class="sheet-top"><b>تسجيل البصمة</b><button type="button" onclick="closePunch()">✕</button></div>
+    <div class="sheet-top"><b id="punchTitle">تسجيل البصمة</b><button type="button" onclick="closePunch()">✕</button></div>
     <div class="cam-wrap">
       <video id="video" autoplay playsinline muted></video>
       <img id="preview" alt="صورة">
@@ -303,6 +311,12 @@ function cam(){
 
 function openPunch(){
   if(!sName||!sId||!sPin){openM();return}
+  if(punchState==='out'){ toast('انت سجلت انصراف النهاردة. البصمة بتفتح تاني بكرة.'); return; }
+  if(punchState==='leave'||punchState==='off'){ toast('مفيش شيفت النهاردة.'); return; }
+  var bin=document.getElementById('bIn'),bout=document.getElementById('bOut'),ttl=document.getElementById('punchTitle');
+  if(punchState==='in'){ bin.style.display='none'; bout.style.display='block'; ttl.textContent='تسجيل الانصراف'; }
+  else if(punchState==='none'){ bin.style.display='block'; bout.style.display='none'; ttl.textContent='تسجيل الحضور'; }
+  else { bin.style.display='block'; bout.style.display='block'; ttl.textContent='تسجيل بصمة'; }
   document.getElementById('msg').innerText="";
   document.getElementById('punchSheet').style.display='flex';
 }
@@ -337,22 +351,42 @@ function loadToday(){
     }
   }).catch(function(){});
 }
+var punchState='unknown', todayReq=0;
 function renderToday(d){
   var box=document.getElementById('todayBox'); if(!box) return;
   box.textContent='';
   function line(t){var e=document.createElement('div');e.className='tline';e.textContent=t;box.appendChild(e);}
-  if(!d){ line('النهاردة: لسه ما سجلتش حضور'); return; }
-  if(d.status==='leave_unpaid'){ line('النهاردة: إجازة'); return; }
-  if(d.status==='injury'){ line('النهاردة: إصابة عمل'); return; }
-  if(d.status==='off'){ line('النهاردة: إجازة أسبوعية'); return; }
+  punchState='unknown'; todayReq=0;
+  if(!d){ punchState='none'; line('النهاردة: لسه ما سجلتش حضور'); renderAction(); return; }
+  if(d.required) todayReq=Number(d.required)||0;
+  if(d.status==='leave_unpaid'){ punchState='leave'; line('النهاردة: إجازة'); renderAction(); return; }
+  if(d.status==='injury'){ punchState='leave'; line('النهاردة: إصابة عمل'); renderAction(); return; }
+  if(d.status==='off'){ punchState='off'; line('النهاردة: إجازة أسبوعية'); renderAction(); return; }
   if(d.in) line('حضور: '+d.in);
   if(d.out) line('انصراف: '+d.out);
-  if(d.status==='open') line('لسه شغال — متنساش تسجل انصراف');
-  if(d.status==='no_out') line('ناقص انصراف');
-  if(d.status==='present' && d.hours!==null) line('الساعات: '+d.hours);
+  if(d.status==='open'){ punchState='in'; line('لسه شغال — متنساش تسجل انصراف'); }
+  else if(d.status==='no_out'){ punchState='in'; line('ناقص انصراف'); }
+  else if(d.status==='present'){ punchState='out'; if(d.hours!==null) line('الساعات: '+d.hours); }
+  renderAction();
+}
+function renderAction(){
+  var box=document.getElementById('actionBox'); if(!box) return;
+  box.textContent='';
+  function btn(cls,label){ var b=document.createElement('button'); b.type='button'; b.className='big '+cls; b.textContent=label; b.onclick=function(){openPunch();}; box.appendChild(b); }
+  function hint(t){ var h=document.createElement('div'); h.className='ahint'; h.textContent=t; box.appendChild(h); }
+  function done(t){ var d=document.createElement('div'); d.className='done'; d.textContent=t; box.appendChild(d); }
+  if(punchState==='in'){ btn('big-out','تسجيل الانصراف'); hint('الصورة إلزامية قبل الانصراف'); }
+  else if(punchState==='none'){ btn('big-in','تسجيل الحضور'); hint('الصورة إلزامية قبل الحضور'); }
+  else if(punchState==='out'){ done('✔ تم تسجيل الانصراف النهاردة'); hint('البصمة بتفتح تاني بكرة الصبح'); }
+  else if(punchState==='leave'||punchState==='off'){ done('مفيش بصمة النهاردة'); }
+  else { btn('big-in','تسجيل بصمة'); hint('حالة النهاردة مش معروفة — لو فيه خطأ هيظهر في الشاشة'); }
 }
 
 
+function fmtDur(sec){
+  var h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60);
+  return h+':'+('0'+m).slice(-2);
+}
 function startTimer(st){
   clearInterval(tmr);
   document.getElementById('inTxt').innerText=g('stTxt')||"الحضور مسجل";
@@ -362,6 +396,13 @@ function startTimer(st){
     document.getElementById('tM').innerText=String(Math.floor((df%3600)/60)).padStart(2,'0');
     document.getElementById('tS').innerText=String(df%60).padStart(2,'0');
     document.getElementById('pFill').style.width=Math.min(df/32400*100,100)+'%';
+    var lf=document.getElementById('leftTxt');
+    if(lf){
+      if(todayReq>0){
+        var rem=todayReq*3600-df;
+        lf.textContent = rem>0 ? ('فاضل للشيفت: '+fmtDur(rem)) : 'خلصت شيفتك — تقدر تبصم انصراف';
+      } else lf.textContent='';
+    }
   }
   tick();tmr=setInterval(tick,1000);
 }
@@ -370,6 +411,7 @@ function stopTimer(){
   document.getElementById('tH').innerText='00';document.getElementById('tM').innerText='00';document.getElementById('tS').innerText='00';
   document.getElementById('pFill').style.width='0%';
   document.getElementById('inTxt').innerText='جاهز لتسجيل الحضور';
+  var lf=document.getElementById('leftTxt'); if(lf) lf.textContent='';
 }
 
 function dist(a1,o1,a2,o2){
