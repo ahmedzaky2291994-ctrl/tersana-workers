@@ -208,6 +208,11 @@ var API_URL="https://script.google.com/macros/s/AKfycbya6to5WDi4p8U76uDse7nSA8FV
 // ⚠️ MAX=10000 ده للتجربة من البيت. رجّعها 250 قبل أي عامل حقيقي.
 var LAT=26.684146,LON=33.933166,MAX=10000,img=null,camOn=false,tmr=null,sName="",sJob="",sDept="",sId="",sPin="";
 
+function pinErr(r){
+  if(r.error==='locked')return '🔒 حاولت بالرقم السري غلط كتير. استنى '+(r.retryMin||15)+' دقيقة وجرب تاني، أو كلم الإدارة.';
+  if(r.error==='wrong_id_or_pin')return 'رقم العامل أو الرقم السري غلط'+((typeof r.left==='number')?' (باقي لك '+(r.left===1?'محاولة واحدة':r.left===2?'محاولتين':r.left+' محاولات')+' قبل القفل)':'');
+  return null;
+}
 function g(k){try{return localStorage.getItem('p_'+k)}catch(e){return null}}
 function s(k,v){try{localStorage.setItem('p_'+k,v)}catch(e){}}
 function norm(t){return t.trim().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ')}
@@ -256,7 +261,7 @@ function loadH(){
   document.getElementById('hNote').innerText="";document.getElementById('hWeeks').innerHTML="";document.getElementById('hWeeksT').style.display='none';
   document.getElementById('hList').innerHTML='<div class="h-row">⏳ جاري التحميل...</div>';
   fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'history',id:sId,pin:sPin,month:mo})}).then(function(r){return r.json()}).then(function(r){
-    if(!r.ok){document.getElementById('hList').innerHTML='<div class="h-row">❌ '+(r.error==='wrong_id_or_pin'?'رقم العامل أو الرقم السري غلط':r.error)+'</div>';return}
+    if(!r.ok){document.getElementById('hList').innerHTML='<div class="h-row">'+(r.error==='locked'?'':'❌ ')+(pinErr(r)||r.error)+'</div>';return}
     if(r.name)document.getElementById('hWho').innerText=r.name;
     document.getElementById('hDays').innerText=r.daysAttended;
     document.getElementById('hAbs').innerText=(r.daysAbsent===undefined?'-':r.daysAbsent);
@@ -431,7 +436,7 @@ function send(type){
     if(d<=MAX){
       fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({workerId:sId,pin:sPin,name:lbl,type:type,time:t,distance:d,image:img,lat:pos.coords.latitude,lon:pos.coords.longitude})}).then(function(r){return r.json()}).then(function(res){
         if(!res.ok){
-          m.innerText=(res.error==='wrong_id_or_pin')?"❌ رقم العامل أو الرقم السري غلط":"❌ اترفض: "+res.error;
+          m.innerText=pinErr(res)?(res.error==='locked'?pinErr(res):"❌ "+pinErr(res)):"❌ اترفض: "+res.error;
           b1.disabled=b2.disabled=false;return;
         }
         m.textContent="✅ تم تسجيل "+type+" ("+d+" متر)";
