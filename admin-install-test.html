@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v11 - لوحة الإدارة: الجزاءات + أماكن البصمات + الموجودين والإجازات + قواعد الجزاءات -->
+<!-- v12 - لوحة الإدارة: الجزاءات + أماكن البصمات + الموجودين والإجازات + قواعد الجزاءات -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -89,6 +89,10 @@ tbody tr:last-child td{border-bottom:none}
 .rnote{grid-column:1/-1;font-size:12px;color:#8a94a6;line-height:1.7}
 .wrow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:14px}
 .wrow span{color:#6b7280}
+.srv{margin:12px 0 0;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:bold;line-height:1.6;text-align:center;border:1px solid transparent}
+.srv.ok{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+.srv.warn{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.srv.no{background:#fef2f2;color:#991b1b;border-color:#fecaca}
 @media(max-width:700px){.two{grid-template-columns:1fr}}
 @media(max-width:520px){.rrow{grid-template-columns:1fr}}
 #payView{display:none}
@@ -102,6 +106,16 @@ tbody tr:last-child td{border-bottom:none}
 .pc.pen .m{background:#fff1f2;color:#9f1239}
 .num{font-variant-numeric:tabular-nums}
 .foot{text-align:center;color:#8a94a6;font-size:12px;margin:14px 0 6px;line-height:1.7}
+/* v12: على الموبايل التابات كلها تبان في صفين بدل ما تتخبى بره الشاشة */
+@media(max-width:640px){
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible}
+  .tabs button{padding:11px 4px;font-size:12.5px;white-space:normal;line-height:1.35;min-height:48px}
+  .header-btns{width:100%}
+  .header-btns button{flex:1 1 calc(50% - 6px);min-height:44px}
+  .filters input,.filters select{font-size:16px;min-width:0;flex:1 1 46%}
+  .chip{min-height:44px;flex:0 0 auto}
+  .pcards{grid-template-columns:1fr}
+}
 @media(max-width:520px){
   .header h2{font-size:17px}
   .header-btns button{padding:9px 11px;font-size:13px}
@@ -154,7 +168,7 @@ tbody tr:last-child td{border-bottom:none}
   <div class="header">
     <div>
       <h2>⚓ لوحة تحكم الحضور</h2>
-      <small>ترسانة جنوب البحر الأحمر - سفاجا</small>
+      <small>ترسانة جنوب البحر الأحمر - سفاجا • نسخة الصفحة 12</small>
     </div>
     <div class="header-btns">
       <button class="btn-excel" onclick="exportCSV()">📥 تصدير Excel</button>
@@ -163,6 +177,7 @@ tbody tr:last-child td{border-bottom:none}
       <button class="btn-refresh" onclick="openInstall()" title="تثبيت التطبيق">📲 تثبيت</button>
     </div>
   </div>
+<div class="srv" id="srv" style="display:none"></div>
 <div class="inst" id="instBar">
   <div class="txt">ثبّت التطبيق على موبايلك — يفتح بزرار واحد زي أي تطبيق</div>
   <button type="button" class="go" onclick="openInstall()">تثبيت</button>
@@ -389,11 +404,68 @@ function handleError(res, atLogin){
 function showDash(){
   document.getElementById("loginOverlay").style.display = "none";
   document.getElementById("dash").style.display = "block";
+  checkServer();
 }
 
 function logout(){
   sessionStorage.removeItem(PW_KEY);
   location.reload();
+}
+
+/* ===== v12: التأكد إن السيرفر اللي على النت هو النسخة اللي الصفحة بتكلمها ===== */
+function checkServer(){
+  var el = document.getElementById("srv");
+  if(!el) return;
+  fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"version"})})
+  .then(function(r){return r.json();}).then(function(res){
+    el.style.display = "block";
+    if(res && res.ok && res.v){
+      el.className = "srv ok";
+      el.textContent = "✅ السيرفر شغال بنسخة " + res.v + " • الصفحة نسخة 12";
+    } else {
+      el.className = "srv warn";
+      el.textContent = "⚠️ السيرفر لسه بالنسخة القديمة. اعمل خطوة «نشر نسخة جديدة» اللي في ملف الخطوات، وبعدين حدّث الصفحة.";
+    }
+  }).catch(function(){
+    el.style.display = "block";
+    el.className = "srv no";
+    el.textContent = "⚠️ مش عارف أوصل للسيرفر. اتأكد من النت.";
+  });
+}
+
+/* رسالة واحدة لكل أخطاء السيرفر (نفس أكواد السيرفر) */
+function errText(res){
+  var e = (res && res.error) || "";
+  return {
+    wrong_password:"❌ كلمة السر غلط.",
+    locked:"⛔ محاولات كتير غلط. استنى 10 دقايق وجرب تاني.",
+    not_configured:"⚠️ السكريبت لسه مش مظبوط: شغّل setupAdmin مرة واحدة في Apps Script.",
+    bad_type:"⚠️ السيرفر لسه بالنسخة القديمة. اعمل خطوة «نشر نسخة جديدة» اللي في ملف الخطوات.",
+    server_error:"❌ حصل خطأ في السيرفر. جرب تاني.",
+    row_changed:"الشيت اتغير، اضغط تحديث وجرب تاني.",
+    no_worker:"اختار العامل الأول.",
+    unknown_worker:"رقم العامل مش موجود في تاب Workers.",
+    bad_date:"التاريخ غلط.",
+    bad_days:"عدد الأيام غلط.",
+    bad_shift:"ميعاد الشيفت غلط (اكتبه زي 06:00).",
+    bad_minutes:"الدقايق لازم تكون من 0 لـ 240.",
+    bad_yesno:"اختار نعم أو لا."
+  }[e] || ("❌ " + (e || "خطأ"));
+}
+function needLogin(res){
+  if(res && (res.error === "wrong_password" || res.error === "locked")){
+    sessionStorage.removeItem(PW_KEY);
+    document.getElementById("dash").style.display = "none";
+    document.getElementById("loginOverlay").style.display = "flex";
+    showLoginError(errText(res));
+    return true;
+  }
+  return false;
+}
+function handleTabError(res, id){
+  var el = document.getElementById(id);
+  if(el){ el.textContent = errText(res); el.style.display = "block"; }
+  needLogin(res);
 }
 
 function loadData(){
@@ -442,10 +514,7 @@ function loadPay(){
   fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify({action:"payroll",password:pw,payDate:sel.value||""})
   }).then(function(r){return r.json();}).then(function(res){
-    if(!res.ok){
-      document.getElementById("payState").textContent = res.error==="bad_type" ? "⚠️ السكريبت لسه ما اتعملوش نشر بالنسخة الجديدة." : "❌ " + res.error;
-      return;
-    }
+    if(!res.ok){ handleTabError(res,"payState"); return; }
     payData = res;
     if(!sel.options.length){
       res.payDates.forEach(function(d,i){
@@ -517,7 +586,7 @@ function loadPen(){
   fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify({action:"penalties",password:pw,payDate:sel.value||""})
   }).then(function(r){return r.json();}).then(function(res){
-    if(!res.ok){ document.getElementById("penState").textContent = "❌ " + (res.error||"خطأ"); return; }
+    if(!res.ok){ handleTabError(res,"penState"); return; }
     penData = res;
     if(!sel.options.length){
       res.payDates.forEach(function(d,i){
@@ -673,7 +742,7 @@ function loadPeople(){
   fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify({action:"leaves",password:pw})
   }).then(function(r){return r.json();}).then(function(res){
-    if(!res.ok){ document.getElementById("lvMsg").textContent = "❌ " + (res.error||"خطأ"); return; }
+    if(!res.ok){ handleTabError(res,"lvMsg"); return; }
     leaveData = res;
     var st = document.getElementById("lvStart");
     if(st && !st.value) st.value = res.today;
@@ -755,11 +824,7 @@ function addLeave(){
   fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify({action:"addLeave",password:pw,id:id,start:start,days:Number(days),type:type,note:note})
   }).then(function(r){return r.json();}).then(function(res){
-    if(!res.ok){
-      var m={no_worker:"اختار العامل",unknown_worker:"رقم العامل مش موجود في تاب Workers",bad_date:"التاريخ غلط",bad_days:"عدد الأيام غلط"};
-      msg.textContent="❌ "+(m[res.error]||res.error);
-      return;
-    }
+    if(!res.ok){ msg.textContent = errText(res); needLogin(res); return; }
     msg.textContent="✅ اتسجلت الإجازة.";
     document.getElementById("lvNote").value="";
     loadPeople();
@@ -773,7 +838,7 @@ function delLeave(L){
   fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify({action:"delLeave",password:pw,row:L.row,id:L.id})
   }).then(function(r){return r.json();}).then(function(res){
-    if(!res.ok){ document.getElementById("lvMsg").textContent="❌ "+(res.error==="row_changed"?"الشيت اتغير، اضغط تحديث وجرب تاني":res.error); return; }
+    if(!res.ok){ handleTabError(res,"lvMsg"); return; }
     document.getElementById("lvMsg").textContent="✅ اتمسحت.";
     loadPeople();
   }).catch(function(){ document.getElementById("lvMsg").textContent="❌ تعذر الاتصال بالسيرفر."; });
@@ -787,7 +852,7 @@ function loadRules(){
   fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify({action:"rules",password:pw})
   }).then(function(r){return r.json();}).then(function(res){
-    if(!res.ok){ document.getElementById("rulesMsg").textContent="❌ "+(res.error||"خطأ"); return; }
+    if(!res.ok){ handleTabError(res,"rulesMsg"); return; }
     rulesData = res;
     renderRules(res);
   }).catch(function(){ document.getElementById("rulesMsg").textContent="❌ تعذر الاتصال بالسيرفر."; });
@@ -855,11 +920,7 @@ function saveRules(){
   fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify({action:"saveRules",password:pw,values:values})
   }).then(function(r){return r.json();}).then(function(res){
-    if(!res.ok){
-      var m={bad_shift:"ميعاد الشيفت غلط (اكتبه زي 06:00)",bad_minutes:"الدقايق لازم تكون من 0 لـ 240",bad_yesno:"اختار نعم أو لا"};
-      msg.textContent="❌ "+(m[res.error]||res.error);
-      return;
-    }
+    if(!res.ok){ msg.textContent = errText(res); needLogin(res); return; }
     msg.textContent="✅ اتحفظت القواعد. الحسابات هتتحدث لما تفتح الجزاءات تاني.";
     penData = null;
     loadRules();
