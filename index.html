@@ -114,6 +114,13 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
 .wk .money{margin-top:8px;padding:9px 12px}.wk .money b{font-size:19px}
 .h-m{display:flex;justify-content:center;align-items:center;gap:18px;margin:12px;font-weight:bold}
 .h-m button{border:none;background:#fff;border-radius:50%;width:36px;height:36px;font-size:16px}
+.geo-line{margin:10px 0 0;padding:10px 12px;border-radius:10px;font-size:12.5px;line-height:1.6;cursor:pointer;border:1px solid transparent;text-align:center}
+.geo-line.ok{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+.geo-line.bad{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+.geo-line.ask{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.geo-steps{font-size:13px;line-height:1.9;color:#334155;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px}
+.geo-steps b{color:#0f172a}
+.vline{text-align:center;font-size:11px;color:#94a3b8;margin:6px 0 2px}
 </style>
 </head>
 <body>
@@ -160,6 +167,7 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
 <div class="sheet" id="punchSheet">
   <div class="sheet-box">
     <div class="sheet-top"><b id="punchTitle">تسجيل البصمة</b><button type="button" onclick="closePunch()">✕</button></div>
+    <div class="geo-line ask" id="geoLine" onclick="openGeo()">📍 إذن الموقع: بيتأكد...</div>
     <div class="cam-wrap">
       <video id="video" autoplay playsinline muted></video>
       <img id="preview" alt="صورة">
@@ -180,8 +188,10 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
     <div class="sheet-top"><b>القائمة</b><button type="button" onclick="closeMenu()">✕</button></div>
     <button type="button" class="menu-item" onclick="closeMenu();logs()">📊 سجل بصماتي</button>
     <button type="button" class="menu-item" onclick="closeMenu();openM()">👤 بياناتي</button>
+    <button type="button" class="menu-item" onclick="closeMenu();openGeo()">📍 إذن الموقع</button>
     <button type="button" class="menu-item" onclick="closeMenu();openInstall()">📲 تثبيت التطبيق على الموبايل</button>
     <button type="button" class="menu-item" onclick="location.reload()">🔄 تحديث الصفحة</button>
+    <div class="vline">النسخة 14</div>
   </div>
 </div>
 
@@ -190,8 +200,10 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
     <div class="sheet-top"><b>الإعدادات</b><button type="button" onclick="closeSettings()">✕</button></div>
     <button type="button" class="menu-item" onclick="closeSettings();openM()">👤 بياناتي</button>
     <button type="button" class="menu-item" onclick="closeSettings();openPhoto()">🖼️ الصورة الشخصية</button>
+    <button type="button" class="menu-item" onclick="closeSettings();openGeo()">📍 إذن الموقع</button>
     <button type="button" class="menu-item" onclick="closeSettings();openInstall()">📲 تثبيت التطبيق على الموبايل</button>
     <button type="button" class="menu-item" onclick="location.reload()">🔄 تحديث الصفحة</button>
+    <div class="vline">النسخة 14</div>
   </div>
 </div>
 
@@ -206,6 +218,15 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
 </div>
 <input type="file" id="phCam" accept="image/*" capture="user" style="display:none" onchange="gotPhoto(this)">
 <input type="file" id="phGal" accept="image/*" style="display:none" onchange="gotPhoto(this)">
+
+<div class="sheet" id="geoSheet">
+  <div class="sheet-box">
+    <div class="sheet-top"><b>📍 إذن الموقع</b><button type="button" onclick="closeGeo()">✕</button></div>
+    <div id="geoBody"></div>
+    <button type="button" class="menu-item" onclick="testGeo()">🔄 جرب إذن الموقع دلوقتي</button>
+    <div id="geoTest" style="font-size:13px;color:#334155;line-height:1.8;margin-top:4px"></div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -260,6 +281,7 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
 var API_URL="https://script.google.com/macros/s/AKfycbya6to5WDi4p8U76uDse7nSA8FVR9MhijKmqu_c8KqAHMjaOo9rhChlKRutI_F6YkEr5g/exec";
 // ⚠️ MAX=10000 ده للتجربة من البيت. رجّعها 250 قبل أي عامل حقيقي.
 var LAT=26.684146,LON=33.933166,MAX=10000,img=null,camOn=false,tmr=null,sName="",sJob="",sDept="",sId="",sPin="",sWid="";
+var V_PAGE=14,curStart=0,staleStart=null,serverPending=null,geoState="unknown";
 
 function pinErr(r){
   if(r.error==='locked')return '🔒 حاولت بالرقم السري غلط كتير. استنى '+(r.retryMin||15)+' دقيقة وجرب تاني، أو كلم الإدارة.';
@@ -269,6 +291,11 @@ function pinErr(r){
 function g(k){try{return localStorage.getItem('p_'+k)}catch(e){return null}}
 function s(k,v){try{localStorage.setItem('p_'+k,v)}catch(e){}}
 function norm(t){return t.trim().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ')}
+// يوم بصيغة 2026-12-07 (بتوقيت الموبايل)
+function dayKey(d){d=d||new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function setStart(ms){s("st",String(ms));s("stDay",dayKey(new Date(ms)));s("stTxt","الحضور: "+new Date(ms).toLocaleTimeString("ar-EG"))}
+function dayAr(sd){try{return new Date(sd+'T12:00:00').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'})}catch(e){return sd}}
+function startOfToday(hhmm){if(!hhmm)return null;var p=String(hhmm).split(":");if(p.length<2)return null;var d=new Date();d.setHours(Number(p[0]),Number(p[1]),0,0);return d.getTime()>Date.now()?null:d.getTime()}
 
 function init(){
   var n=new Date(),ms=["January","February","March","April","May","June","July","August","September","October","November","December"],ds=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -534,25 +561,30 @@ function loadToday(){
   fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'history',id:sId,pin:sPin,month:mo})}).then(function(r){return r.json()}).then(function(r){
     if(!r.ok) return;
     syncName(r.name);
-    var d=(r.days||[]).filter(function(x){return x.date===today})[0];
+    var d;
+    if(r.today!==undefined){ d=(r.today&&r.today.status&&r.today.status!=='none')?r.today:null; }
+    else { d=(r.days||[]).filter(function(x){return x.date===today})[0]; }
+    serverPending=r.pendingOut||null;
+    if(staleStart && serverPending && staleStart.day===serverPending.date) serverPending=null;
+    if(d && d.status==='open' && d.in){
+      var st=startOfToday(d.in);
+      if(st!==null){ setStart(st); startTimer(st); }
+    } else if(d && d.status!=='open' && tmr){
+      stopTimer();
+    }
     renderToday(d);
     var a=document.getElementById('mDays'),b=document.getElementById('mHrs');
     if(a) a.textContent=r.daysAttended+" يوم";
     if(b) b.textContent=r.totalHours+" ساعة";
-    if(d && d.status==='open' && d.in){
-      var p=d.in.split(':');
-      var st=new Date(); st.setHours(Number(p[0]),Number(p[1]),0,0);
-      if(st.getTime()<Date.now()) startTimer(st.getTime());
-    }
   }).catch(function(){});
 }
 var punchState='unknown', todayReq=0;
-function renderToday(d){
+function renderTodayBase(d){
   var box=document.getElementById('todayBox'); if(!box) return;
   box.textContent='';
   function line(t){var e=document.createElement('div');e.className='tline';e.textContent=t;box.appendChild(e);}
   punchState='unknown'; todayReq=0;
-  if(!d){ punchState='none'; line('النهاردة: لسه ما سجلتش حضور'); renderAction(); return; }
+  if(!d){ if(tmr){ punchState='in'; line('النهاردة: لسه شغال — متنساش تسجل انصراف'); } else { punchState='none'; line('النهاردة: لسه ما سجلتش حضور'); } renderAction(); return; }
   if(d.required) todayReq=Number(d.required)||0;
   if(d.status==='leave_unpaid'){ punchState='leave'; line('النهاردة: إجازة'); renderAction(); return; }
   if(d.status==='injury'){ punchState='leave'; line('النهاردة: إصابة عمل'); renderAction(); return; }
@@ -563,6 +595,13 @@ function renderToday(d){
   else if(d.status==='no_out'){ punchState='in'; line('ناقص انصراف'); }
   else if(d.status==='present'){ punchState='out'; if(d.hours!==null) line('الساعات: '+d.hours); }
   renderAction();
+}
+function renderToday(d){
+  renderTodayBase(d);
+  var box=document.getElementById('todayBox'); if(!box) return;
+  function note(t){var e=document.createElement('div');e.className='tline';e.style.color='#b45309';e.style.fontWeight='bold';e.textContent=t;box.appendChild(e);}
+  if(staleStart){ note('⚠️ آخر بصمة حضور كانت '+dayAr(staleStart.day)+' ومحدش سجل انصراف. اليوم ده محسوب «ناقص انصراف»، والعداد مش شغال.'); }
+  else if(serverPending){ note('⚠️ بصمة حضور '+dayAr(serverPending.date)+' ('+serverPending.in+') من غير انصراف — محسوبة «ناقص انصراف».'); }
 }
 function renderAction(){
   var box=document.getElementById('actionBox'); if(!box) return;
@@ -584,8 +623,17 @@ function fmtDur(sec){
 }
 function startTimer(st){
   clearInterval(tmr);
+  curStart=st;
   document.getElementById('inTxt').innerText=g('stTxt')||"الحضور مسجل";
   function tick(){
+    if(dayKey(new Date(curStart))!==dayKey()){
+      staleStart={ms:curStart,day:dayKey(new Date(curStart))};
+      stopTimer();
+      document.getElementById('inTxt').innerText='مفيش عدّاد — بصمة من يوم فات من غير انصراف';
+      toast('اليوم خلص ومفيش انصراف — البصمة محسوبة «ناقص انصراف»');
+      loadToday();
+      return;
+    }
     var df=Math.max(0,Math.floor((Date.now()-st)/1000));
     document.getElementById('tH').innerText=String(Math.floor(df/3600)).padStart(2,'0');
     document.getElementById('tM').innerText=String(Math.floor((df%3600)/60)).padStart(2,'0');
@@ -602,7 +650,7 @@ function startTimer(st){
   tick();tmr=setInterval(tick,1000);
 }
 function stopTimer(){
-  clearInterval(tmr);s('st','');s('stTxt','');
+  clearInterval(tmr);tmr=null;s('st','');s('stTxt','');s('stDay','');
   document.getElementById('tH').innerText='00';document.getElementById('tM').innerText='00';document.getElementById('tS').innerText='00';
   document.getElementById('pFill').style.width='0%';
   document.getElementById('inTxt').innerText='جاهز لتسجيل الحضور';
@@ -634,7 +682,7 @@ function send(type){
         img=null;document.getElementById('preview').style.display='none';document.getElementById('camBtn').innerText="📸 تشغيل الكاميرا";
         var ph=document.getElementById('camPh'); if(ph) ph.style.display='flex';
         if(type==='حضور'){
-          var st0=Date.now();s('st',String(st0));s('stTxt',"الحضور: "+new Date().toLocaleTimeString('ar-EG'));
+          var st0=Date.now();setStart(st0);
           startTimer(st0);
         }else{
           stopTimer();
@@ -651,15 +699,95 @@ function send(type){
       m.innerText="❌ أنت بعيد عن موقع الشغل ("+d+" متر)";
       b1.disabled=b2.disabled=false;
     }
-  },function(){
-    m.innerText="⚠️ فعّل إذن الموقع";
+  },function(err){
     b1.disabled=b2.disabled=false;
-  },{enableHighAccuracy:true,timeout:15000});
+    m.innerText=geoErrText(err);
+    geoWatch();paintGeo();
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:60000});
 }
 
 init();
-if(g('st')){startTimer(parseInt(g('st'),10))}
+resumeSavedStart();
 loadToday();
+geoWatch();
+
+// ================= v14: عدّاد البصمة + إذن الموقع =================
+function resumeSavedStart(){
+  var raw=g('st');
+  if(!raw) return;
+  var ms=parseInt(raw,10);
+  if(!ms||isNaN(ms)){ s('st','');s('stTxt','');s('stDay',''); return; }
+  var sd=g('stDay')||dayKey(new Date(ms));
+  if(sd===dayKey()){
+    s('stDay',sd);
+    startTimer(ms);
+    return;
+  }
+  // بصمة حضور من يوم فات ومحدش سجل انصراف: منعدّش خالص، ومنقولها للعامل بصراحة
+  staleStart={ms:ms,day:sd};
+  s('st','');s('stTxt','');s('stDay','');
+  stopTimer();
+  var it=document.getElementById('inTxt'); if(it) it.innerText='مفيش عدّاد — آخر بصمة من يوم فات';
+  renderToday(null);
+}
+
+function geoErrText(err){
+  var c=(err&&err.code)||0;
+  if(c===1) return '⛔ إذن الموقع مقفول للتطبيق. اضغط على شريط «إذن الموقع» فوق واتبع الخطوات.';
+  if(c===2) return '⚠️ الموقع مش جاي من الموبايل. اتأكد إن الـGPS شغال وجرب تاني.';
+  if(c===3) return '⚠️ الموقع خد وقت. استنى ثانية وجرب تاني في مكان مفتوح.';
+  return '⚠️ مقدرتش أجيب موقعك. جرب تاني.';
+}
+function geoWatch(){
+  if(!navigator.permissions||!navigator.permissions.query) { paintGeo(); return; }
+  try{
+    navigator.permissions.query({name:'geolocation'}).then(function(p){
+      geoState=p.state; paintGeo();
+      p.onchange=function(){ geoState=p.state; paintGeo(); };
+    }).catch(function(){ paintGeo(); });
+  }catch(e){ paintGeo(); }
+}
+function paintGeo(){
+  var el=document.getElementById('geoLine');
+  if(el){
+    if(geoState==='granted'){ el.className='geo-line ok'; el.textContent='📍 إذن الموقع: مفتوح ✅'; }
+    else if(geoState==='denied'){ el.className='geo-line bad'; el.textContent='📍 إذن الموقع: مقفول ⛔ — دوس هنا للخطوات'; }
+    else if(geoState==='prompt'){ el.className='geo-line ask'; el.textContent='📍 إذن الموقع: هيسألك وقت البصمة — اختار «أثناء استخدام التطبيق»'; }
+    else { el.className='geo-line ask'; el.textContent='📍 إذن الموقع: مش معروف — دوس هنا'; }
+  }
+  renderGeoBox();
+}
+function renderGeoBox(){
+  var box=document.getElementById('geoBody'); if(!box) return;
+  box.textContent='';
+  function p(t,b){ var e=document.createElement('div'); e.className='geo-steps'; if(b){var bb=document.createElement('b');bb.textContent=b;e.appendChild(bb);e.appendChild(document.createElement('br'));} e.appendChild(document.createTextNode(t)); box.appendChild(e); }
+  if(geoState==='granted'){
+    p('إذن الموقع مفتوح للتطبيق. لو البصمة بترفض، يبقى الموبايل مش لاقي إشارة: افتح الـGPS، وابعد عن السقف المعدن أو الدور الأرضي، وجرب تاني.');
+  } else if(geoState==='denied'){
+    p('التطبيق مش مسموح له بالموقع. اعمل الخطوات دي بالترتيب وبعد كل خطوة ارجع هنا واضغط «جرب إذن الموقع دلوقتي».','إذن الموقع مقفول');
+    p('إعدادات الموبايل → التطبيقات → Chrome → الأذونات → الموقع → «السماح». (التطبيق بياخد إذنه من كروم، مش من صفحة أذونات التطبيق نفسها.)','1) من الموبايل');
+    p('افتح كروم → نفس لينك التطبيق → دوس على علامة 🔒 أو ℹ️ جنب اللينك → الأذونات → الموقع → «السماح».','2) من المتصفح');
+    p('اقفل التطبيق من قائمة التطبيقات المفتوحة (سحبه لبره) وافتحه تاني. لو لسه بيطلب الإذن كل مرة، يبقى إنت اخترت «هذه المرة فقط» — المرة الجاية اختار «أثناء استخدام التطبيق».','3) رجّع التطبيق');
+  } else {
+    p('التطبيق بيطلب الموقع وقت البصمة بس، مش وهو بيفتح.','امتى بيطلب الإذن؟');
+    p('لو ظهرلك سؤال، اختار «أثناء استخدام التطبيق» (أو «السماح دائمًا»)، ومختارش «هذه المرة فقط» — لأن «هذه المرة فقط» بتتشال أول ما تقفل التطبيق، فبيرجع يسألك كل مرة.','اختار إيه؟');
+    p('لو الإذن مقفول من قبل، اتبع: إعدادات الموبايل → التطبيقات → Chrome → الأذونات → الموقع → «السماح»، وبعدها كروم → لينك التطبيق → 🔒 → الأذونات → الموقع → «السماح».','لو الإذن مقفول');
+  }
+}
+function openGeo(){ geoWatch(); paintGeo(); document.getElementById('geoSheet').style.display='flex'; }
+function closeGeo(){ document.getElementById('geoSheet').style.display='none'; }
+function testGeo(){
+  var out=document.getElementById('geoTest');
+  if(!navigator.geolocation){ if(out) out.textContent='❌ الموبايل مش بيدعم تحديد الموقع.'; return; }
+  if(out) out.textContent='⏳ بجرب...';
+  navigator.geolocation.getCurrentPosition(function(){
+    geoState='granted'; paintGeo();
+    if(out) out.textContent='✅ الموقع شغال والإذن مفتوح.';
+  },function(err){
+    if(out) out.textContent=geoErrText(err);
+    geoWatch(); paintGeo();
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
 </script>
 <div class="sheet" id="instSheet" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:10000;align-items:flex-end;justify-content:center">
   <div style="background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px 16px 26px;max-height:85vh;overflow:auto">
