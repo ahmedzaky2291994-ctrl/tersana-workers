@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v12 - لوحة الإدارة: الجزاءات + أماكن البصمات + الموجودين والإجازات + قواعد الجزاءات -->
+<!-- v13 - لوحة الإدارة: v12 + تنبيهات + تصحيح بصمات + شاشة عمال + إجازات رسمية + طلبات إجازة + كشوف مرتبات + تصدير كامل + نسخ احتياطي + صلاحيات (أدمن / مشرف) وسجل تعديلات -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -15,7 +15,8 @@
 <title>لوحة تحكم الإدارة - ترسانة جنوب البحر الأحمر</title>
 <style>
 :root{--primary:#0d47a1;--primary2:#1976d2;--bg:#f0f4f8;--card:#fff;--green:#2e7d32;--red:#c62828;--gray:#6b7280;--line:#e5e7eb}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
 body{font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);margin:0;padding:14px;color:#222;-webkit-text-size-adjust:100%}
 #loginOverlay{position:fixed;inset:0;background:linear-gradient(135deg,#0d47a1,#1976d2);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
 .login-box{background:#fff;padding:28px 22px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);width:100%;max-width:360px;text-align:center}
@@ -41,7 +42,7 @@ body{font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);margin:0;padd
 .inside{background:#e8f5e9;border:1px solid #c8e6c9;color:#1b5e20;padding:10px 14px;border-radius:10px;font-size:14px;margin-bottom:12px;display:none;line-height:1.7}
 .filters{background:var(--card);padding:14px;border-radius:12px;margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .filters input,.filters select{padding:11px 12px;border:1px solid #ccc;border-radius:9px;font-size:15px;flex:1;min-width:150px;font-family:inherit}
-.chip{background:#e3f2fd;color:var(--primary);border:1px solid #bbdefb;padding:10px 14px;border-radius:9px;font-weight:bold;font-size:14px;cursor:pointer;font-family:inherit}
+.chip{background:#e3f2fd;color:var(--primary);border:1px solid #bbdefb;padding:11px 15px;border-radius:11px;font-weight:bold;font-size:14px;cursor:pointer;font-family:inherit;min-height:44px}
 .chip.on{background:var(--primary);color:#fff}
 .table-wrap{background:var(--card);border-radius:12px;overflow-x:auto;box-shadow:0 2px 10px rgba(0,0,0,.06)}
 table{width:100%;border-collapse:collapse;text-align:right;min-width:620px}
@@ -56,8 +57,8 @@ tbody tr:last-child td{border-bottom:none}
 .photo-link{background:#e3f2fd;color:var(--primary);padding:7px 12px;border-radius:7px;text-decoration:none;font-weight:bold;font-size:12px;display:inline-block}
 .nophoto{color:#aaa;font-size:12px}
 #state{padding:26px 16px;text-align:center;font-weight:bold;color:var(--primary);font-size:15px;line-height:1.8}
-.tabs{display:flex;gap:8px;margin:14px 0 0;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
-.tabs button{flex:0 0 auto;padding:12px 14px;border:none;border-radius:10px;background:#e3f2fd;color:var(--primary);font-weight:bold;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding-bottom:4px}
+.tabs button{flex:0 0 auto;padding:11px 11px;border:none;border-radius:11px;background:#e3f2fd;color:var(--primary);font-weight:bold;font-size:13.5px;cursor:pointer;font-family:inherit;white-space:nowrap;min-height:44px}
 .tabs button.on{background:var(--primary);color:#fff}
 .state-box{padding:20px;text-align:center;font-weight:bold;color:var(--primary)}
 .note-box{background:#fff8e1;border:1px solid #ffe082;color:#6d4c00;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.9;margin:12px 0}
@@ -65,7 +66,7 @@ tbody tr:last-child td{border-bottom:none}
 .pc .pdays{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
 .pc .pday{font-size:12px;color:#6b7280;padding:3px 0;font-variant-numeric:tabular-nums}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.panel{background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:12px}
+.panel{background:var(--card);border-radius:16px;padding:15px 16px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:14px}
 .panel h4{margin:0 0 10px;font-size:15px;color:var(--primary)}
 .prow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #f1f5f9;font-size:14px;color:#374151;flex-wrap:wrap}
 .prow:last-child{border-bottom:none}
@@ -108,8 +109,8 @@ tbody tr:last-child td{border-bottom:none}
 .foot{text-align:center;color:#8a94a6;font-size:12px;margin:14px 0 6px;line-height:1.7}
 /* v12: على الموبايل التابات كلها تبان في صفين بدل ما تتخبى بره الشاشة */
 @media(max-width:640px){
-  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible}
-  .tabs button{padding:11px 4px;font-size:12.5px;white-space:normal;line-height:1.35;min-height:48px}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;overflow:visible}
+  .tabs button{padding:9px 3px;font-size:11.5px;white-space:normal;line-height:1.3;min-height:42px}
   .header-btns{width:100%}
   .header-btns button{flex:1 1 calc(50% - 6px);min-height:44px}
   .filters input,.filters select{font-size:16px;min-width:0;flex:1 1 46%}
@@ -149,6 +150,58 @@ tbody tr:last-child td{border-bottom:none}
 
 @supports(padding:max(0px)){body{padding-bottom:max(14px,env(safe-area-inset-bottom))}}
 #toastAdmin{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:10002;display:none;max-width:90%;text-align:center}
+/* ===== v13 ===== */
+.alerts{display:none;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin:14px 0 0;border-right:5px solid #f9a825}
+.al-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:#1f2937;margin-bottom:8px}
+.al-head span{color:#6b7280;font-size:12.5px}
+.al-row{padding:8px 10px;border-radius:10px;font-size:13.5px;line-height:1.8;margin-top:6px;background:#f8fafc;color:#374151}
+.al-row.warn{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.al-row.bad{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.al-row.ok{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.wcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.wtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;color:#1f2937}
+.wtags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{background:#e3f2fd;color:var(--primary);border-radius:20px;padding:3px 10px;font-size:11.5px;font-weight:bold}
+.tag.warn{background:#fff8e1;color:#8d6e00}
+.tag.bad{background:#ffebee;color:var(--red)}
+.tag.ok{background:#e8f5e9;color:var(--green)}
+.wsub{font-size:12.5px;color:#6b7280;margin-top:6px;line-height:1.8}
+.wbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn-sm{border:1px solid var(--line);background:#f8fafc;color:#374151;border-radius:10px;padding:10px 13px;font-size:13px;font-weight:bold;font-family:inherit;cursor:pointer;min-height:42px}
+.btn-sm.ok{background:#e8f5e9;color:var(--green);border-color:#c8e6c9}
+.btn-sm.danger{background:#ffebee;color:var(--red);border-color:#ffcdd2}
+.fld{display:block;margin-bottom:10px}
+.fld span{display:block;font-size:12.5px;color:#6b7280;font-weight:bold;margin-bottom:4px}
+.fld input,.fld select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;font-family:inherit}
+.slip-head{text-align:center;margin-bottom:10px}
+.slip-head h3{margin:0 0 4px;font-size:17px;color:var(--primary)}
+.slip-head div{font-size:12.5px;color:#6b7280}
+.slip-table{width:100%;border-collapse:collapse;margin:8px 0 4px;min-width:0}
+.slip-table th,.slip-table td{padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px;text-align:right;white-space:normal}
+.slip-table th{background:#f8f9fa;font-weight:bold}
+.slip-sum td:first-child{width:62%;color:#4b5563}
+.slip-sum td:last-child{text-align:left;font-weight:bold}
+.slip-sub{font-weight:bold;color:var(--primary);font-size:13.5px;margin:14px 0 4px}
+.pday{font-size:12.5px;color:#6b7280;padding:3px 0}
+.rowline{display:flex;gap:8px;align-items:flex-end;margin-top:6px;flex-wrap:wrap}
+.rowline .chip{flex:0 0 auto}
+body.viewer th.no-print,body.viewer td.no-print{display:none!important}
+.panel h4{font-size:15.5px}
+.prow{font-size:14.5px}
+@media(max-width:640px){ .panel{padding:13px 13px} .alerts{padding:11px 12px} }
+body.viewer .no-write,body.viewer #wfPanel,body.viewer .wbtns{display:none!important}
+body.viewer #tabPay,body.viewer #tabSlips,body.viewer #payView,body.viewer #slipsView{display:none!important}
+body.viewer .delbtn{display:none!important}
+#fixSheet{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10003;align-items:center;justify-content:center;padding:16px}
+#fixSheet .box{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:380px}
+#fixSheet h3{margin:0 0 10px;font-size:16px;color:var(--primary)}
+#fixSheet .row2{display:flex;gap:8px}
+#fixSheet .row2 .fld{flex:1}
+@media print{
+  body{background:#fff;padding:0}
+  .header,.tabs,.filters,.alerts,.inst,.foot,.srv,.header-btns,#toastAdmin,.no-print{display:none!important}
+  .panel{box-shadow:none;border:none;padding:0}
+}
 </style>
 </head>
 <body>
@@ -168,7 +221,7 @@ tbody tr:last-child td{border-bottom:none}
   <div class="header">
     <div>
       <h2>⚓ لوحة تحكم الحضور</h2>
-      <small>ترسانة جنوب البحر الأحمر - سفاجا • نسخة الصفحة 12</small>
+      <small>ترسانة جنوب البحر الأحمر - سفاجا • نسخة الصفحة 13 • <span id="meTag">أدمن</span></small>
     </div>
     <div class="header-btns">
       <button class="btn-excel" onclick="exportCSV()">📥 تصدير Excel</button>
@@ -184,13 +237,20 @@ tbody tr:last-child td{border-bottom:none}
   <button type="button" class="x" onclick="hideInst()">✕</button>
 </div>
 
+  <div class="alerts" id="alertsBox"></div>
+
   <div class="tabs">
     <button id="tabLog" class="on" onclick="showTab('log')">📋 الحركات</button>
     <button id="tabPay" onclick="showTab('pay')">💰 فلوس العمال</button>
     <button id="tabPen" onclick="showTab('pen')">⚖️ الجزاءات</button>
     <button id="tabPlaces" onclick="showTab('places')">📍 أماكن البصمات</button>
-    <button id="tabPeople" onclick="showTab('people')">👥 الموجودين والإجازات</button>
-    <button id="tabRules" onclick="showTab('rules')">⚙️ قواعد الجزاءات</button>
+    <button id="tabPeople" onclick="showTab('people')">👥 الموجودين</button>
+    <button id="tabSlips" onclick="showTab('slips')">🧾 المرتبات</button>
+    <button id="tabWorkers" onclick="showTab('workers')">👷 العمال</button>
+    <button id="tabReqs" onclick="showTab('reqs')">🌴 طلبات الإجازة</button>
+    <button id="tabHolidays" onclick="showTab('holidays')">🎉 إجازات رسمية</button>
+    <button id="tabRules" onclick="showTab('rules')">⚙️ الإعدادات</button>
+    <button id="tabAdmin" onclick="showTab('admin')">🔐 المستخدمين</button>
   </div>
 
   <div id="payView">
@@ -231,6 +291,29 @@ tbody tr:last-child td{border-bottom:none}
     </select>
   </div>
 
+  <div class="panel no-print">
+    <h4>📥 تصدير وإضافة</h4>
+    <button class="chip" id="btnExportAll" onclick="exportAllPunches()">📥 تصدير كل البصمات (كل الحركات)</button>
+    <div style="margin-top:12px">
+      <b style="font-size:13.5px">📅 تصدير شهر واحد لكل العمال</b>
+      <div class="rowline">
+        <label class="fld" style="flex:1;margin:0"><span>الشهر</span><input type="month" id="expMonth"></label>
+        <button class="chip" onclick="exportMonthPunches()">📥 تصدير</button>
+      </div>
+    </div>
+    <div class="no-write" style="border-top:1px dashed var(--line);margin-top:12px;padding-top:10px">
+      <b style="font-size:13.5px">➕ إضافة بصمة بالنيابة (نسي يبصم)</b>
+      <div class="two" style="margin-top:6px">
+        <label class="fld"><span>رقم العامل</span><input type="text" id="apId" inputmode="numeric" placeholder="1001"></label>
+        <label class="fld"><span>التاريخ</span><input type="date" id="apDate"></label>
+        <label class="fld"><span>الوقت</span><input type="time" id="apTime"></label>
+        <label class="fld"><span>الحركة</span><select id="apType"><option value="حضور">حضور</option><option value="انصراف">انصراف</option></select></label>
+      </div>
+      <button class="chip on" onclick="addPunch()">➕ إضافة</button>
+      <div id="apMsg" class="foot"></div>
+    </div>
+  </div>
+
   <div class="table-wrap">
     <div id="state">⏳ جاري جلب البيانات من السحابة...</div>
     <table id="tbl" style="display:none">
@@ -242,6 +325,7 @@ tbody tr:last-child td{border-bottom:none}
           <th>الوقت</th>
           <th>المسافة</th>
           <th>السيلفي</th>
+          <th class="no-print">تصحيح</th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
@@ -322,6 +406,124 @@ tbody tr:last-child td{border-bottom:none}
     </div>
     <div class="panel"><h4>🕒 الشيفت كل يوم</h4><div id="weekBox"></div></div>
   </div>
+
+  <div id="workersView" style="display:none">
+    <div class="panel">
+      <h4>👷 كل العمال</h4>
+      <div id="wList"></div>
+      <div id="wMsg" class="foot"></div>
+    </div>
+    <div class="panel" id="wfPanel">
+      <h4>➕ إضافة عامل جديد / تعديل عامل</h4>
+      <div class="two">
+        <label class="fld"><span>رقم العامل</span><input type="text" id="wfId" inputmode="numeric" placeholder="1001"></label>
+        <label class="fld"><span>الاسم</span><input type="text" id="wfName" placeholder="اسم العامل"></label>
+        <label class="fld"><span>الأجر اليومي (جنيه)</span><input type="number" id="wfWage" min="0" placeholder="600"></label>
+        <label class="fld"><span>المحافظة</span><input type="text" id="wfGov" placeholder="القاهرة"></label>
+        <label class="fld"><span>رقم التليفون</span><input type="tel" id="wfPhone" placeholder="01000000000"></label>
+        <label class="fld"><span>الرقم السري (4 أرقام) — سيبها فاضية لو مش هتغيّرها</span><input type="text" id="wfPin" inputmode="numeric" maxlength="4" placeholder="1234"></label>
+        <label class="fld"><span>بداية الشفت (اختياري)</span><input type="text" id="wfShift" placeholder="06:00"></label>
+        <label class="fld"><span>ساعات الشفت (اختياري)</span><input type="number" id="wfShiftH" min="1" max="24" placeholder="12"></label>
+      </div>
+      <div style="margin-top:6px">
+        <button class="chip on" onclick="saveWorker()">💾 حفظ العامل</button>
+        <button class="chip" onclick="clearWorkerForm()">جديد / تفريغ</button>
+      </div>
+      <div class="foot">بداية الشفت وساعاته اختياريين: لو سببتهم فاضيين العامل بيمشي على شيفت الشركة من تاب «قواعد».</div>
+    </div>
+  </div>
+
+  <div id="holidaysView" style="display:none">
+    <div class="panel no-write">
+      <h4>🎉 إضافة أيام إجازة رسمية</h4>
+      <div class="two">
+        <label class="fld"><span>من تاريخ</span><input type="date" id="holStart"></label>
+        <label class="fld"><span>عدد الأيام</span><input type="number" id="holDays" min="1" max="60" value="1"></label>
+      </div>
+      <label class="fld"><span>المناسبة (اختياري)</span><input type="text" id="holNote" placeholder="عيد الفطر"></label>
+      <button class="chip on" onclick="addHoliday()">➕ إضافة</button>
+      <div id="holMsg" class="foot"></div>
+      <div class="foot">الأيام دي متتحسبش غياب ومفيش عليها جزاء. لو عامل بصم فيها، ساعاته بتتحسب عادي.</div>
+    </div>
+    <div class="panel"><h4>📋 الإجازات الرسمية المسجلة</h4><div id="holList"></div></div>
+  </div>
+
+  <div id="reqsView" style="display:none">
+    <div class="panel">
+      <h4>🌴 طلبات الإجازة من التطبيق</h4>
+      <div class="foot" style="margin:0 0 8px">الموافقة بتسجّل الإجازة في تاب «إجازات» على طول، فبتتحسب في الحسابات.</div>
+      <div id="rqList"></div>
+      <div style="text-align:center;margin-top:8px"><button class="chip" onclick="loadReqs()">🔄 تحديث</button></div>
+    </div>
+  </div>
+
+  <div id="slipsView" style="display:none">
+    <div class="panel no-print">
+      <h4>🧾 كشف مرتب شهري</h4>
+      <div class="two">
+        <label class="fld"><span>العامل</span><select id="slipWorker"></select></label>
+        <label class="fld"><span>الشهر</span><input type="month" id="slipMonth"></label>
+      </div>
+      <button class="chip on" onclick="loadSlip()">🧮 اعمل الكشف</button>
+      <button class="chip" onclick="exportSlipCsv()">📥 تصدير CSV</button>
+      <button class="chip" onclick="printSlip()">🖨️ طباعة</button>
+      <div style="margin-top:12px;border-top:1px dashed var(--line);padding-top:10px">
+        <b style="font-size:13.5px">كل العمال في شهر واحد</b>
+        <div style="margin-top:6px"><button class="chip" onclick="exportMonthAll()">📥 تصدير مرتبات الشهر</button></div>
+      </div>
+      <div id="slipMsg" class="foot"></div>
+    </div>
+    <div class="panel" id="slipBox"><div class="pempty">اختار العامل والشهر واضغط «اعمل الكشف».</div></div>
+  </div>
+
+  <div id="adminView" style="display:none">
+    <div class="panel">
+      <h4>🔐 مستخدمين لوحة التحكم</h4>
+      <div class="foot" style="margin:0 0 8px">كلمة السر الأصلية (اللي في إعدادات السكريبت) = أدمن كامل. اللي تضيفه هنا: «أدمن» بيعدّل، و«مشرف» بيشوف بس.</div>
+      <div id="usrList"></div>
+      <div class="no-write" style="margin-top:12px">
+        <div class="two">
+          <label class="fld"><span>اسم المستخدم</span><input type="text" id="nuName" placeholder="اسم المشرف"></label>
+          <label class="fld"><span>كلمة السر (6+)</span><input type="text" id="nuPw" placeholder="كلمة سر"></label>
+        </div>
+        <label class="fld"><span>الصلاحية</span><select id="nuRole"><option value="viewer">مشرف — يشوف بس</option><option value="admin">أدمن — كل الصلاحيات</option></select></label>
+        <button class="chip on" onclick="addUser()">➕ إضافة مستخدم</button>
+        <div id="usrMsg" class="foot"></div>
+      </div>
+    </div>
+    <div class="panel"><h4>📝 سجل التعديلات (آخر 200)</h4><div id="logList"></div></div>
+    <div class="panel no-write">
+      <h4>💾 نسخة احتياطية من الشيت</h4>
+      <div class="foot" style="margin:0 0 8px">فيه كمان نسخة أوتوماتيك كل يوم حد 2 الفجر (بنسيب آخر 8 نسخ في فولدر Tersana_Backups).</div>
+      <button class="chip on" onclick="doBackup()">💾 اعمل نسخة دلوقتي</button>
+      <div id="bkMsg" class="foot"></div>
+    </div>
+    <div class="panel">
+      <h4>📱 وضع الكشك (تابلت مشترك)</h4>
+      <div class="foot" style="margin:0 0 8px">افتح اللينك ده على التابلت مرة واحدة وثبّته: العامل بيكتب رقمه والرقم السري وبصم سيلفي، والشاشة بترجع لوحدها للعامل اللي بعده.</div>
+      <div style="text-align:center"><img id="kioskQr" alt="QR" style="width:180px;height:180px;display:none;border:1px solid var(--line);border-radius:10px"></div>
+      <div id="kioskLink" style="word-break:break-all;font-size:12.5px;color:#374151;text-align:center;margin-top:6px"></div>
+      <div style="text-align:center;margin-top:8px"><button class="chip" onclick="showKiosk()">اعرض اللينك والـQR</button></div>
+    </div>
+  </div>
+
+  <div id="fixSheet">
+    <div class="box">
+      <h3>✏️ تصحيح بصمة</h3>
+      <div class="foot" style="margin:0 0 10px" id="fxWho"></div>
+      <div class="row2">
+        <label class="fld"><span>التاريخ</span><input type="date" id="fxDate"></label>
+        <label class="fld"><span>الوقت</span><input type="time" id="fxTime"></label>
+      </div>
+      <label class="fld"><span>الحركة</span><select id="fxType"><option value="حضور">حضور</option><option value="انصراف">انصراف</option></select></label>
+      <div style="display:flex;gap:8px">
+        <button class="chip on" style="flex:1" onclick="saveFix()">💾 حفظ</button>
+        <button class="chip" style="flex:1" onclick="closeFix()">إلغاء</button>
+      </div>
+      <div id="fxMsg" class="foot"></div>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -367,9 +569,12 @@ function login(){
     btn.disabled = false;
     if(res.ok){
       sessionStorage.setItem(PW_KEY,pw);
+      ME = { name: res.me || "", role: res.role || "admin" };
+      applyRole();
       allRecords = res.records || [];
       showDash();
       render();
+      loadAlerts();
       document.getElementById("foot").textContent = "آخر تحديث: " + timeText(new Date().toISOString()) + " • إجمالي الحركات في الشيت: " + res.total + (res.total > res.count ? " (بيعرض آخر " + res.count + ")" : "");
     } else {
       handleError(res, true);
@@ -405,6 +610,7 @@ function showDash(){
   document.getElementById("loginOverlay").style.display = "none";
   document.getElementById("dash").style.display = "block";
   checkServer();
+  loadAlerts();
 }
 
 function logout(){
@@ -421,7 +627,7 @@ function checkServer(){
     el.style.display = "block";
     if(res && res.ok && res.v){
       el.className = "srv ok";
-      el.textContent = "✅ السيرفر شغال بنسخة " + res.v + " • الصفحة نسخة 12";
+      el.textContent = "✅ السيرفر شغال بنسخة " + res.v + " • الصفحة نسخة 13";
     } else {
       el.className = "srv warn";
       el.textContent = "⚠️ السيرفر لسه بالنسخة القديمة. اعمل خطوة «نشر نسخة جديدة» اللي في ملف الخطوات، وبعدين حدّث الصفحة.";
@@ -449,7 +655,23 @@ function errText(res){
     bad_days:"عدد الأيام غلط.",
     bad_shift:"ميعاد الشيفت غلط (اكتبه زي 06:00).",
     bad_minutes:"الدقايق لازم تكون من 0 لـ 240.",
-    bad_yesno:"اختار نعم أو لا."
+    bad_yesno:"اختار نعم أو لا.",
+    view_only:"صلاحيتك «مشرف» — بتشوف بس ومبتعدّلش.",
+    bad_row:"الصف مش موجود. اضغط تحديث وجرب تاني.",
+    bad_number:"القيمة غلط — اكتب رقم في المدى المكتوب.",
+    already_done:"الطلب ده اترد عليه قبل كده.",
+    bad_month:"اختار شهر صح.",
+    bad_id:"رقم العامل لازم يكون أرقام.",
+    no_name:"اكتب اسم العامل.",
+    need_pin:"العامل الجديد لازم له رقم سري 4 أرقام.",
+    bad_pin:"الرقم السري 4 أرقام.",
+    bad_wage:"الأجر اليومي لازم يكون رقم.",
+    bad_shift_hours:"ساعات الشفت من 1 لـ 24.",
+    no_sheet:"مفيش تاب Workers في الشيت.",
+    bad_password:"كلمة السر 6 حروف/أرقام على الأقل.",
+    need_password:"المستخدم الجديد لازم له كلمة سر.",
+    bad_name:"اسم المستخدم من 2 لـ 40 حرف.",
+    no_money:"الفلوس والمرتبات للأدمن بس. صلاحيتك «مشرف» — بتشوف الحركات والحضور."
   }[e] || ("❌ " + (e || "خطأ"));
 }
 function needLogin(res){
@@ -480,8 +702,10 @@ function loadData(){
     body:JSON.stringify({action:"admin",password:pw})
   }).then(function(r){ return r.json(); }).then(function(res){
     if(!res.ok){ handleError(res,false); return; }
+    if(res.role){ ME = { name: res.me || ME.name, role: res.role }; applyRole(); }
     allRecords = res.records || [];
     render();
+    loadAlerts();
     if(document.getElementById("placesView").style.display==="block") renderPlaces();
     if(document.getElementById("peopleView").style.display==="block") loadPeople();
     document.getElementById("foot").textContent = "آخر تحديث: " + timeText(new Date().toISOString()) + " • إجمالي الحركات في الشيت: " + res.total + (res.total > res.count ? " (بيعرض آخر " + res.count + ")" : "");
@@ -491,8 +715,10 @@ function loadData(){
 }
 
 var payData=null;
-var VIEWS = {log:"logView", pay:"payView", pen:"penView", places:"placesView", people:"peopleView", rules:"rulesView"};
-var TABS  = {log:"tabLog", pay:"tabPay", pen:"tabPen", places:"tabPlaces", people:"tabPeople", rules:"tabRules"};
+var VIEWS = {log:"logView", pay:"payView", pen:"penView", places:"placesView", people:"peopleView", rules:"rulesView",
+             slips:"slipsView", workers:"workersView", reqs:"reqsView", holidays:"holidaysView", admin:"adminView"};
+var TABS  = {log:"tabLog", pay:"tabPay", pen:"tabPen", places:"tabPlaces", people:"tabPeople", rules:"tabRules",
+             slips:"tabSlips", workers:"tabWorkers", reqs:"tabReqs", holidays:"tabHolidays", admin:"tabAdmin"};
 function showTab(t){
   Object.keys(VIEWS).forEach(function(k){
     document.getElementById(VIEWS[k]).style.display = (k===t) ? "block":"none";
@@ -503,6 +729,11 @@ function showTab(t){
   if(t==="places") renderPlaces();
   if(t==="people") loadPeople();
   if(t==="rules") loadRules();
+  if(t==="workers") loadWorkers();
+  if(t==="holidays") loadHolidays();
+  if(t==="reqs") loadReqs();
+  if(t==="admin") loadUsers();
+  if(t==="slips") initSlipTab();
 }
 function loadPay(){
   var pw = sessionStorage.getItem(PW_KEY);
@@ -611,20 +842,21 @@ function penRow(card, label, detail, amount){
 }
 
 function renderPen(res){
+  var hid = !!res.moneyHidden;
   var box = document.getElementById("penCards"); clear(box);
   res.workers.forEach(function(w){
     var c = el("div","pc pen");
     c.appendChild(el("h3",null,w.name||"-"));
     c.appendChild(el("small",null,"رقم العامل "+w.id));
-    if(w.wageMissing) penRow(c,"الأجر اليومي","⚠️ مش مكتوب",null);
-    penRow(c,"تأخير", w.lateCount ? times(w.lateCount)+" • "+w.lateMin+" دقيقة" : "مفيش", w.lateAmt);
-    penRow(c,"انصراف مبكر", w.earlyCount ? times(w.earlyCount)+" • "+w.earlyMin+" دقيقة" : "مفيش", w.earlyAmt);
-    penRow(c,"غياب", w.absentDays ? daysW(w.absentDays) : "مفيش", w.absentAmt);
-    penRow(c,"ناقص انصراف", w.nooutDays ? daysW(w.nooutDays) : "مفيش", w.nooutAmt);
-    if(w.otherAmt) penRow(c,"وقت ناقص", "من غير تأخير واضح", w.otherAmt);
+    if(!hid && w.wageMissing) penRow(c,"الأجر اليومي","⚠️ مش مكتوب",null);
+    penRow(c,"تأخير", w.lateCount ? times(w.lateCount)+" • "+w.lateMin+" دقيقة" : "مفيش", hid?null:w.lateAmt);
+    penRow(c,"انصراف مبكر", w.earlyCount ? times(w.earlyCount)+" • "+w.earlyMin+" دقيقة" : "مفيش", hid?null:w.earlyAmt);
+    penRow(c,"غياب", w.absentDays ? daysW(w.absentDays) : "مفيش", hid?null:w.absentAmt);
+    penRow(c,"ناقص انصراف", w.nooutDays ? daysW(w.nooutDays) : "مفيش", hid?null:w.nooutAmt);
+    if(!hid && w.otherAmt) penRow(c,"وقت ناقص", "من غير تأخير واضح", w.otherAmt);
     var m = el("div","m");
-    m.appendChild(el("span",null,"⚖️ إجمالي الجزاء"));
-    m.appendChild(el("b",null,money(w.total)+" ج"));
+    m.appendChild(el("span",null, hid ? "⚖️ إجمالي الجزاء (مخفي)" : "⚖️ إجمالي الجزاء"));
+    m.appendChild(el("b",null, hid ? "—" : money(w.total)+" ج"));
     c.appendChild(m);
     if(w.days && w.days.length){
       var det = el("div","pdays");
@@ -634,8 +866,8 @@ function renderPen(res){
         if(d.earlyMin) bits.push("خروج بدري "+d.earlyMin+"د");
         if(d.absent) bits.push("غياب");
         if(d.noout) bits.push("ناقص انصراف");
-        if(d.other) bits.push("وقت ناقص");
-        det.appendChild(el("div","pday", d.date + " • " + bits.join(" • ") + (d.amount? " • "+money(d.amount)+" ج":"")));
+        if(d.other && !hid) bits.push("وقت ناقص");
+        det.appendChild(el("div","pday", d.date + " • " + bits.join(" • ") + ((!hid && d.amount)? " • "+money(d.amount)+" ج":"")));
       });
       c.appendChild(det);
     }
@@ -643,7 +875,7 @@ function renderPen(res){
   });
 
   var s = res.sum;
-  document.getElementById("penTotal").textContent = money(s.total);
+  document.getElementById("penTotal").textContent = hid ? "—" : money(s.total);
   document.getElementById("penLateC").textContent = s.lateCount;
   document.getElementById("penLateM").textContent = s.lateMin;
   document.getElementById("penAbs").textContent = s.absentDays;
@@ -652,7 +884,8 @@ function renderPen(res){
   var note = document.getElementById("penNote"); clear(note);
   note.appendChild(el("b",null,"الأسبوع من "+res.start+" إلى "+res.payDate+(res.complete?"":" (لسه مخلصش)")));
   note.appendChild(el("div",null,"بداية الشيفت "+res.shiftStart+" • سماح التأخير "+res.graceLate+" دقيقة • سماح الانصراف المبكر "+res.graceEarly+" دقيقة"));
-  note.appendChild(el("div",null,"الجزاء = الوقت اللي ناقص من أجر اليوم. مش خصم زيادة: الأجر في تاب فلوس العمال محسوب على الساعات الفعلية، فالنقص اللي شايفه في المستحق هو نفس الجزاء ده."));
+  if(hid) note.appendChild(el("div",null,"المبالغ مش ظاهرة لأن صلاحيتك «مشرف». الأعداد والدقايق بس اللي بتتشوف."));
+  else note.appendChild(el("div",null,"الجزاء = الوقت اللي ناقص من أجر اليوم. مش خصم زيادة: الأجر في تاب فلوس العمال محسوب على الساعات الفعلية، فالنقص اللي شايفه في المستحق هو نفسه الجزاء ده."));
   document.getElementById("penState").style.display = "none";
 }
 
@@ -872,7 +1105,11 @@ function renderRules(res){
     } else if(rule.type === "time"){
       inp = document.createElement("input"); inp.type="time"; inp.value=rule.value||"06:00";
     } else {
-      inp = document.createElement("input"); inp.type="number"; inp.min="0"; inp.max="240"; inp.value=rule.value||"0";
+      inp = document.createElement("input"); inp.type="number";
+      inp.min = (rule.min===undefined?0:rule.min);
+      inp.max = (rule.max===undefined?240:rule.max);
+      inp.step = "any";
+      inp.value = (rule.value===""||rule.value===undefined) ? "0" : rule.value;
     }
     inp.id = "rule_"+rule.key;
     inp.setAttribute("data-key", rule.key);
@@ -988,8 +1225,20 @@ function render(){
       tdImg.appendChild(sp);
     }
 
+    var tdFix = document.createElement("td");
+    tdFix.className = "no-print";
+    if(isAdmin() && r.row){
+      var fx = document.createElement("button");
+      fx.type = "button"; fx.className = "btn-sm"; fx.textContent = "✏️";
+      fx.onclick = (function(rec){ return function(){ openFix(rec); }; })(r);
+      var dl = document.createElement("button");
+      dl.type = "button"; dl.className = "btn-sm danger"; dl.textContent = "🗑";
+      dl.onclick = (function(rec){ return function(){ delPunch(rec); }; })(r);
+      tdFix.appendChild(fx); tdFix.appendChild(dl);
+    }
     tr.appendChild(tdWho); tr.appendChild(tdType); tr.appendChild(tdDay);
     tr.appendChild(tdTime); tr.appendChild(tdDist); tr.appendChild(tdImg);
+    tr.appendChild(tdFix);
     tb.appendChild(tr);
   });
 
@@ -1035,6 +1284,581 @@ function exportCSV(){
   a.download = "حضور_ترسانة_سفاجا_" + cairoDay(new Date()) + ".csv";
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
 }
+
+// ================= v13: أدوات مشتركة للطلبات الجديدة =================
+var ME = { name: "", role: "admin" };
+function isAdmin() { return ME.role === "admin"; }
+function applyRole() {
+  document.body.classList.toggle("viewer", ME.role !== "admin");
+  var t = document.getElementById("meTag");
+  if (t) t.textContent = (ME.name ? ME.name + " • " : "") + (ME.role === "admin" ? "أدمن" : "مشرف (عرض فقط)");
+}
+function post(action, extra, cb, errCb) {
+  var pw = sessionStorage.getItem(PW_KEY);
+  if (!pw) { needLogin({ error: "wrong_password" }); return; }
+  var body = Object.assign({ action: action, password: pw }, extra || {});
+  fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      if (res && res.ok) { if (cb) cb(res); return; }
+      if (needLogin(res)) return;
+      var msg = errText(res);
+      if (errCb) errCb(msg, res); else toast(msg);
+    }).catch(function () { var m = "❌ تعذر الاتصال بالسيرفر."; if (errCb) errCb(m); else toast(m); });
+}
+function field(lbl, id, type, val, extra) {
+  var w = el("label", "fld");
+  w.appendChild(el("span", null, lbl));
+  var i = document.createElement(type === "select" ? "select" : "input");
+  if (type !== "select") i.type = type || "text";
+  if (val !== undefined && val !== null) i.value = val;
+  if (extra) { for (var k in extra) i.setAttribute(k, extra[k]); }
+  i.id = id;
+  w.appendChild(i);
+  return w;
+}
+
+// ================= v13: التنبيهات =================
+function loadAlerts() {
+  post("alerts", {}, function (res) {
+    var box = document.getElementById("alertsBox");
+    clear(box);
+    var c = res.counts || {};
+    var head = el("div", "al-head");
+    head.appendChild(el("b", null, "🔔 تنبيهات النهاردة (" + res.today + ")"));
+    head.appendChild(el("span", null, "حضر " + c.present + " • غايب " + c.absent + " • إجازة " + c.onLeave + " • لسه شغال " + c.open));
+    box.appendChild(head);
+    if (res.holiday) box.appendChild(el("div", "al-row ok", "🎉 النهاردة إجازة رسمية: " + res.holiday));
+    if (res.noOut && res.noOut.length) {
+      res.noOut.slice(0, 6).forEach(function (x) {
+        box.appendChild(el("div", "al-row warn", "⚠️ " + x.name + " (" + x.id + ") دخل " + (x.in || "") + " يوم " + x.date + " وما سجلش انصراف"));
+      });
+    }
+    if (res.absent && res.absent.length) {
+      box.appendChild(el("div", "al-row bad", "🚫 غياب النهاردة: " + res.absent.map(function (x) { return x.name; }).join("، ")));
+    }
+    if (res.absentList && res.absentList.length) {
+      var byDay = {};
+      res.absentList.forEach(function (x) { byDay[x.date] = (byDay[x.date] || 0) + 1; });
+      var parts = Object.keys(byDay).sort().reverse().slice(0, 5).map(function (d) { return d + ": " + byDay[d]; });
+      box.appendChild(el("div", "al-row", "📉 غياب آخر 7 أيام — " + parts.join(" • ")));
+    }
+    if (res.openNow && res.openNow.length) {
+      box.appendChild(el("div", "al-row", "🟢 لسه في الشغل: " + res.openNow.map(function (x) { return x.name + " (" + x.in + ")"; }).join("، ")));
+    }
+    if (!c.noOut && !c.absent && !(res.openNow || []).length) box.appendChild(el("div", "al-row ok", "✔ كل حاجة تمام النهاردة."));
+    box.style.display = "block";
+  }, function (m) {
+    var box = document.getElementById("alertsBox");
+    box.textContent = m; box.style.display = "block";
+  });
+}
+
+// ================= v13: تصحيح البصمات =================
+var fixRow = null;
+function openFix(r) {
+  if (!isAdmin()) { toast("صلاحيتك «مشرف» — بتشوف بس."); return; }
+  fixRow = r;
+  var d = r.ts ? new Date(r.ts) : new Date();
+  document.getElementById("fxWho").textContent = (r.name || "-") + " (" + (r.id || "-") + ")";
+  document.getElementById("fxDate").value = cairoDay(d);
+  document.getElementById("fxTime").value = timeText(d.ts);
+  document.getElementById("fxType").value = r.type || "حضور";
+  document.getElementById("fxMsg").textContent = "";
+  document.getElementById("fixSheet").style.display = "flex";
+}
+function closeFix() { document.getElementById("fixSheet").style.display = "none"; }
+function saveFix() {
+  if (!fixRow) return;
+  var msg = document.getElementById("fxMsg");
+  msg.textContent = "⏳ جاري الحفظ...";
+  post("fixPunch", {
+    row: fixRow.row, id: fixRow.id,
+    date: document.getElementById("fxDate").value,
+    time: document.getElementById("fxTime").value,
+    type: document.getElementById("fxType").value
+  }, function () {
+    msg.textContent = "✅ اتحفظ التعديل.";
+    toast("✅ اتصححت البصمة");
+    closeFix(); loadData(); loadAlerts();
+  }, function (m) { msg.textContent = m; });
+}
+function delPunch(r) {
+  if (!isAdmin()) { toast("صلاحيتك «مشرف» — بتشوف بس."); return; }
+  if (!confirm("تحذف بصمة " + (r.name || "") + " (" + (r.type || "") + ") يوم " + dayText(r.ts) + "؟")) return;
+  post("delPunch", { row: r.row, id: r.id }, function () {
+    toast("✅ اتمسحت");
+    loadData(); loadAlerts();
+  });
+}
+function addPunch() {
+  if (!isAdmin()) { toast("صلاحيتك «مشرف» — بتشوف بس."); return; }
+  var msg = document.getElementById("apMsg");
+  var id = document.getElementById("apId").value.trim();
+  if (!id) { msg.textContent = "اكتب رقم العامل."; return; }
+  msg.textContent = "⏳ جاري الحفظ...";
+  post("addPunch", {
+    id: id, date: document.getElementById("apDate").value,
+    time: document.getElementById("apTime").value, type: document.getElementById("apType").value
+  }, function () {
+    msg.textContent = "✅ اتضافت.";
+    toast("✅ اتضافت بصمة");
+    loadData(); loadAlerts();
+  }, function (m) { msg.textContent = m; });
+}
+
+// ================= v13: شاشة العمال =================
+var workersData = [], workersMoneyHidden = false;
+function loadWorkers() {
+  post("workers", {}, function (res) {
+    workersData = res.workers || [];
+    workersMoneyHidden = !!res.moneyHidden;
+    renderWorkers();
+  }, function (m) { document.getElementById("wMsg").textContent = m; });
+}
+function renderWorkers() {
+  var box = document.getElementById("wList");
+  clear(box);
+  if (!workersData.length) { box.appendChild(el("div", "pempty", "مفيش عمال في تاب Workers.")); return; }
+  workersData.forEach(function (w) {
+    var card = el("div", "wcard");
+    var top = el("div", "wtop");
+    top.appendChild(el("b", null, (w.name || "-") + " (" + w.id + ")"));
+    var tags = el("div", "wtags");
+    if (w.disabled) tags.appendChild(el("span", "tag bad", "موقوف"));
+    if (w.locked) tags.appendChild(el("span", "tag warn", "مقفول (محاولات غلط)"));
+    if (w.shiftStart) tags.appendChild(el("span", "tag", "شفت " + w.shiftStart + (w.shiftHours ? " • " + w.shiftHours + " س" : "")));
+    if (!workersMoneyHidden && (w.wage === null || w.wage === undefined)) tags.appendChild(el("span", "tag warn", "مفيش أجر"));
+    top.appendChild(tags);
+    card.appendChild(top);
+    var wageTxt = workersMoneyHidden ? "—" : (w.wage === null || w.wage === undefined ? "⚠️ مش مكتوب" : w.wage + " ج");
+    card.appendChild(el("div", "wsub", "أجر يومي: " + wageTxt + " • محافظة: " + (w.gov || "—") + " • تليفون: " + (w.phone || "—")));
+    var btns = el("div", "wbtns");
+    function b(txt, cls, fn) { var x = el("button", "btn-sm " + cls, txt); x.type = "button"; x.onclick = fn; btns.appendChild(x); }
+    b("✏️ تعديل", "", function () { fillWorker(w); });
+    b("🔑 تصفير الرقم السري", "", function () { resetPin(w); });
+    if (w.locked) b("🔓 فتح القفل", "ok", function () { unlockW(w); });
+    b(w.disabled ? "▶️ تشغيل" : "⛔ إيقاف", w.disabled ? "ok" : "danger", function () { toggleWorker(w); });
+    card.appendChild(btns);
+    box.appendChild(card);
+  });
+}
+function fillWorker(w) {
+  if (!isAdmin()) { toast("صلاحيتك «مشرف» — بتشوف بس."); return; }
+  document.getElementById("wfId").value = w.id;
+  document.getElementById("wfId").readOnly = true;
+  document.getElementById("wfName").value = w.name || "";
+  document.getElementById("wfWage").value = (w.wage === null || w.wage === undefined) ? "" : w.wage;
+  document.getElementById("wfGov").value = w.gov || "";
+  document.getElementById("wfPhone").value = w.phone || "";
+  document.getElementById("wfShift").value = w.shiftStart || "";
+  document.getElementById("wfShiftH").value = w.shiftHours || "";
+  document.getElementById("wfPin").value = "";
+  document.getElementById("wMsg").textContent = "بتعدّل: " + w.name;
+  document.getElementById("wfPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function clearWorkerForm() {
+  ["wfId", "wfName", "wfWage", "wfGov", "wfPhone", "wfShift", "wfShiftH", "wfPin"].forEach(function (k) {
+    document.getElementById(k).value = "";
+  });
+  document.getElementById("wfId").readOnly = false;
+  document.getElementById("wMsg").textContent = "";
+}
+function saveWorker() {
+  if (!isAdmin()) { toast("صلاحيتك «مشرف» — بتشوف بس."); return; }
+  var msg = document.getElementById("wMsg");
+  var body = {
+    id: document.getElementById("wfId").value.trim(),
+    name: document.getElementById("wfName").value.trim(),
+    wage: document.getElementById("wfWage").value,
+    gov: document.getElementById("wfGov").value.trim(),
+    phone: document.getElementById("wfPhone").value.trim(),
+    shiftStart: document.getElementById("wfShift").value.trim(),
+    shiftHours: document.getElementById("wfShiftH").value,
+    pin: document.getElementById("wfPin").value.trim()
+  };
+  if (!body.id) { msg.textContent = "اكتب رقم العامل."; return; }
+  if (!body.name) { msg.textContent = "اكتب اسم العامل."; return; }
+  msg.textContent = "⏳ جاري الحفظ...";
+  post("saveWorker", body, function () {
+    msg.textContent = "✅ اتحفظ.";
+    toast("✅ اتحفظت بيانات العامل");
+    clearWorkerForm(); loadWorkers();
+  }, function (m) { msg.textContent = m; });
+}
+function resetPin(w) {
+  if (!isAdmin()) { toast("صلاحيتك «مشرف» — بتشوف بس."); return; }
+  if (!confirm("تصفير الرقم السري لـ " + w.name + "؟ هيطلعلك رقم جديد تكتبه له.")) return;
+  post("resetPin", { id: w.id }, function (res) {
+    document.getElementById("wMsg").innerHTML = "🔑 الرقم السري الجديد لـ " + (w.name || w.id) + ": <b style='font-size:18px'>" + res.pin + "</b> — قوله للعامل ومتحفظوش هنا.";
+    loadWorkers();
+  });
+}
+function unlockW(w) {
+  post("unlockWorker", { id: w.id }, function () {
+    toast("✅ اتفتح القفل");
+    loadWorkers();
+  });
+}
+function toggleWorker(w) {
+  if (!isAdmin()) { toast("صلاحيتك «مشرف» — بتشوف بس."); return; }
+  var off = !w.disabled;
+  if (!confirm((off ? "إيقاف " : "تشغيل ") + w.name + "؟" + (off ? " العامل مش هيعرف يبصم." : ""))) return;
+  post("setWorkerStatus", { id: w.id, disabled: off }, function () {
+    toast(off ? "⛔ العامل اتوقف" : "▶️ العامل اتشغّل");
+    loadWorkers();
+  });
+}
+
+// ================= v13: الإجازات الرسمية =================
+function loadHolidays() {
+  post("holidays", {}, function (res) {
+    var box = document.getElementById("holList");
+    clear(box);
+    if (!res.holidays.length) { box.appendChild(el("div", "pempty", "مفيش أيام إجازة رسمية مسجلة.")); return; }
+    res.holidays.forEach(function (h) {
+      var row = el("div", "lrow");
+      var info = el("div", "linfo");
+      info.appendChild(el("b", null, h.date + (h.date === res.today ? " (النهاردة)" : "")));
+      info.appendChild(el("span", null, h.note || "إجازة رسمية"));
+      row.appendChild(info);
+      if (isAdmin()) {
+        var d = el("button", "delbtn", "🗑 حذف");
+        d.type = "button";
+        d.onclick = function () { delHoliday(h); };
+        row.appendChild(d);
+      }
+      box.appendChild(row);
+    });
+  });
+}
+function addHoliday() {
+  if (!isAdmin()) { toast("صلاحيتك «مشرف» — بتشوف بس."); return; }
+  var msg = document.getElementById("holMsg");
+  var body = {
+    start: document.getElementById("holStart").value,
+    days: Number(document.getElementById("holDays").value),
+    note: document.getElementById("holNote").value.trim()
+  };
+  if (!body.start) { msg.textContent = "اختار التاريخ."; return; }
+  msg.textContent = "⏳ جاري الحفظ...";
+  post("addHoliday", body, function (res) {
+    msg.textContent = "✅ اتضاف " + res.added + " يوم.";
+    loadHolidays();
+  }, function (m) { msg.textContent = m; });
+}
+function delHoliday(h) {
+  if (!confirm("تحذف إجازة " + h.date + "؟")) return;
+  post("delHoliday", { row: h.row, date: h.date }, function () {
+    toast("✅ اتمسحت");
+    loadHolidays();
+  });
+}
+
+// ================= v13: طلبات الإجازة =================
+function loadReqs() {
+  post("leaveReqs", {}, function (res) {
+    var box = document.getElementById("rqList");
+    clear(box);
+    if (!res.requests.length) { box.appendChild(el("div", "pempty", "مفيش طلبات إجازة.")); return; }
+    res.requests.forEach(function (q) {
+      var card = el("div", "wcard");
+      var top = el("div", "wtop");
+      top.appendChild(el("b", null, (q.name || q.id) + " (" + q.id + ")"));
+      var st = el("span", "tag " + (q.status === "موافق" ? "ok" : (q.status === "مرفوض" ? "bad" : "warn")), q.status || "-");
+      top.appendChild(st);
+      card.appendChild(top);
+      card.appendChild(el("div", "wsub", "من " + q.start + " لمدة " + q.days + " يوم" + (q.note ? " • السبب: " + q.note : "")));
+      if (q.reply) card.appendChild(el("div", "wsub", "رد الإدارة: " + q.reply));
+      if (q.status === "منتظر" && isAdmin()) {
+        var btns = el("div", "wbtns");
+        var ok1 = el("button", "btn-sm ok", "✅ موافقة"); ok1.type = "button";
+        ok1.onclick = function () { decideReq(q, true); };
+        var no1 = el("button", "btn-sm danger", "❌ رفض"); no1.type = "button";
+        no1.onclick = function () { decideReq(q, false); };
+        btns.appendChild(ok1); btns.appendChild(no1);
+        card.appendChild(btns);
+      }
+      box.appendChild(card);
+    });
+  });
+}
+function decideReq(q, approve) {
+  if (!confirm((approve ? "موافقة على " : "رفض ") + "إجازة " + q.name + " من " + q.start + "؟" + (approve ? "\nهتتسجل في تاب الإجازات وتتحسب في الحسابات." : ""))) return;
+  post("decideLeave", { row: q.row, id: q.id, approve: approve }, function () {
+    toast(approve ? "✅ اتوافق عليها" : "❌ اترفضت");
+    loadReqs(); loadAlerts();
+  });
+}
+
+// ================= v13: كشف المرتب =================
+var slipData = null;
+function initSlipTab() {
+  var m = document.getElementById("slipMonth");
+  if (m && !m.value) m.value = cairoDay(new Date()).slice(0, 7);
+  var sel = document.getElementById("slipWorker");
+  if (sel.options.length) return;
+  post("workers", {}, function (res) {
+    (res.workers || []).forEach(function (w) {
+      var o = document.createElement("option");
+      o.value = w.id; o.textContent = (w.name || "-") + " (" + w.id + ")";
+      sel.appendChild(o);
+    });
+  });
+}
+function fillSlipWorkers(list) {
+  var sel = document.getElementById("slipWorker");
+  if (sel.options.length) return;
+  list.forEach(function (w) {
+    var o = document.createElement("option");
+    o.value = w.id; o.textContent = (w.name || "-") + " (" + w.id + ")";
+    sel.appendChild(o);
+  });
+}
+function loadSlip() {
+  var w = document.getElementById("slipWorker").value;
+  var m = document.getElementById("slipMonth").value;
+  if (!w || !m) { document.getElementById("slipMsg").textContent = "اختار العامل والشهر."; return; }
+  document.getElementById("slipMsg").textContent = "⏳ جاري الحساب...";
+  post("payslip", { id: w, month: m }, function (res) {
+    slipData = res;
+    document.getElementById("slipMsg").textContent = "";
+    renderSlip(res);
+  }, function (msg) { document.getElementById("slipMsg").textContent = msg; });
+}
+function renderSlip(r) {
+  var box = document.getElementById("slipBox");
+  clear(box);
+  var head = el("div", "slip-head");
+  head.appendChild(el("h3", null, "كشف مرتب — " + (r.name || "") + " (" + r.id + ")"));
+  head.appendChild(el("div", null, "شهر " + r.month + " • الأجر اليومي " + (r.wage === null ? "⚠️ مش مكتوب" : r.wage + " ج") + " • بداية الشيفت " + r.shiftStart));
+  box.appendChild(head);
+
+  var T = r.totals, P = r.penalty;
+  var tbl = document.createElement("table");
+  tbl.className = "slip-table slip-sum";
+  var rows = [
+    ["أيام الحضور", T.attended],
+    ["أيام الغياب", T.absent],
+    ["أيام الإجازة", T.travel + T.leaveUnpaid],
+    ["إجازات رسمية", T.holidays],
+    ["إصابة عمل (أيام)", T.injury],
+    ["ساعات الشغل", T.hours],
+    ["منها أوفر تايم", T.ot],
+    ["أجر الشغل", money(T.pay) + " ج"],
+    ["يوم السفر + بدل المواصلات", money(T.transport) + " ج"],
+    ["جزاءات (تفصيلها تحت)", money(P.total) + " ج"],
+    ["الصافي", money(r.net) + " ج"]
+  ];
+  rows.forEach(function (x) {
+    var tr = document.createElement("tr");
+    var td1 = document.createElement("td"); td1.textContent = x[0];
+    var td2 = document.createElement("td"); td2.textContent = x[1];
+    tr.appendChild(td1); tr.appendChild(td2); tbl.appendChild(tr);
+  });
+  box.appendChild(tbl);
+
+  if (P.days && P.days.length) {
+    box.appendChild(el("div", "slip-sub", "تفصيل الجزاءات"));
+    P.days.forEach(function (d) {
+      var bits = [];
+      if (d.lateMin) bits.push("تأخير " + d.lateMin + " د");
+      if (d.earlyMin) bits.push("خروج بدري " + d.earlyMin + " د");
+      if (d.absent) bits.push("غياب");
+      if (d.noout) bits.push("ناقص انصراف");
+      if (d.other) bits.push("وقت ناقص");
+      box.appendChild(el("div", "pday", d.date + " • " + bits.join(" • ") + " • " + money(d.amount) + " ج"));
+    });
+  }
+  box.appendChild(el("div", "slip-sub", "تفصيل الأيام"));
+  var t2 = document.createElement("table");
+  t2.className = "slip-table";
+  var hr = document.createElement("tr");
+  ["اليوم", "الحضور", "الانصراف", "الساعات", "أوفر", "الحالة"].forEach(function (h) {
+    var th = document.createElement("th"); th.textContent = h; hr.appendChild(th);
+  });
+  t2.appendChild(hr);
+  var stAr = { present: "حضور", absent: "غياب", open: "لسه شغال", no_out: "ناقص انصراف", travel: "يوم سفر", leave_unpaid: "إجازة", injury: "إصابة", off: "راحة", holiday: "إجازة رسمية" };
+  r.days.forEach(function (d) {
+    var tr = document.createElement("tr");
+    [d.date, d.in || "-", d.out || "-", d.hours === null ? "-" : d.hours, d.ot || "-", stAr[d.status] || d.status].forEach(function (v) {
+      var td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+    });
+    t2.appendChild(tr);
+  });
+  box.appendChild(t2);
+  box.appendChild(el("div", "note-box", "الجزاء مش خصم زيادة: الأجر محسوب على الساعات الفعلية، والجزاء هو الفرق بين أجر اليوم الكامل واللي اتقبض."));
+}
+function printSlip() {
+  if (!slipData) { toast("اعمل الكشف الأول."); return; }
+  window.print();
+}
+function exportSlipCsv() {
+  if (!slipData) { toast("اعمل الكشف الأول."); return; }
+  var r = slipData;
+  var lines = ["كشف مرتب;" + r.name + ";" + r.id + ";" + r.month];
+  lines.push("البند;القيمة");
+  lines.push("أيام الحضور;" + r.totals.attended);
+  lines.push("أيام الغياب;" + r.totals.absent);
+  lines.push("ساعات الشغل;" + r.totals.hours);
+  lines.push("أوفر تايم;" + r.totals.ot);
+  lines.push("أجر الشغل;" + r.totals.pay);
+  lines.push("بدل ويوم سفر;" + r.totals.transport);
+  lines.push("جزاءات;" + r.penalty.total);
+  lines.push("الصافي;" + r.net);
+  lines.push("");
+  lines.push("اليوم;الحضور;الانصراف;الساعات;أوفر;الحالة");
+  r.days.forEach(function (d) { lines.push([d.date, d.in || "", d.out || "", d.hours === null ? "" : d.hours, d.ot || "", d.status].join(";")); });
+  downloadCsv(lines, "كشف_مرتب_" + (r.name || r.id) + "_" + r.month + ".csv");
+}
+function exportMonthAll() {
+  var m = document.getElementById("slipMonth").value;
+  if (!m) { toast("اختار الشهر."); return; }
+  post("payslipAll", { month: m }, function (res) {
+    var lines = ["الشهر;" + m];
+    lines.push("العامل;الرقم;الأجر اليومي;حضور;غياب;ساعات;أوفر;إجازة;إجازات رسمية;إصابة;أجر الشغل;بدل;جزاءات;الصافي");
+    res.workers.forEach(function (w) {
+      lines.push([w.name, w.id, w.wage === null ? "" : w.wage, w.attended, w.absent, w.hours, w.ot, w.travel, w.holidays, w.injury, w.pay, w.transport, w.pen, w.net].map(function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(";"));
+    });
+    downloadCsv(lines, "مرتبات_الشهر_" + m + ".csv");
+  });
+}
+function downloadCsv(lines, name) {
+  var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+// ================= v13: تصدير كل البصمات (مش آخر 3000 بس) =================
+function exportAllPunches() {
+  var btn = document.getElementById("btnExportAll");
+  btn.disabled = true;
+  var all = [], offset = 0, guard = 0;
+  function page() {
+    guard++;
+    if (guard > 60) { btn.disabled = false; toast("وقفنا عند 60 صفحة — جرّب تصدير شهر واحد."); return; }
+    post("exportPunches", { offset: offset, limit: 2000 }, function (res) {
+      all = all.concat(res.records || []);
+      document.getElementById("foot").textContent = "⏳ بيجمع البصمات: " + all.length + " من " + res.total;
+      if (res.next === null) {
+        var lines = ["اسم العامل;رقم العامل;الحركة;اليوم;الوقت;المسافة;المصدر;رابط الصورة"];
+        all.forEach(function (r) {
+          lines.push([r.name, r.id, r.type, dayText(r.ts), timeText(r.ts), r.distance, r.source || "", (r.image && r.image.indexOf("http") === 0) ? r.image : ""].map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(";"));
+        });
+        downloadCsv(lines, "كل_البصمات_" + cairoDay(new Date()) + ".csv");
+        btn.disabled = false;
+        toast("✅ اتصدر " + all.length + " بصمة");
+      } else {
+        offset = res.next;
+        page();
+      }
+    }, function (m) { btn.disabled = false; toast(m); });
+  }
+  page();
+}
+function exportMonthPunches() {
+  var m = document.getElementById("expMonth").value;
+  if (!m) { toast("اختار الشهر."); return; }
+  post("monthlyExport", { month: m }, function (res) {
+    var lines = ["الشهر;" + m];
+    lines.push("العامل;الرقم;اليوم;الحالة;حضور;انصراف;ساعات;أوفر;مطلوب;أجر;بدل");
+    res.rows.forEach(function (r) {
+      lines.push([r.name, r.id, r.date, r.status, r.in, r.out, r.hours, r.ot, r.required, r.pay, r.transport].map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(";"));
+    });
+    downloadCsv(lines, "بصمات_شهر_" + m + ".csv");
+    toast("✅ اتصدر " + res.count + " سطر");
+  });
+}
+
+// ================= v13: النسخ الاحتياطي =================
+function doBackup() {
+  if (!isAdmin()) { toast("صلاحيتك «مشرف» — بتشوف بس."); return; }
+  var msg = document.getElementById("bkMsg");
+  msg.textContent = "⏳ بيعمل نسخة...";
+  post("backupNow", {}, function (res) {
+    msg.innerHTML = "✅ اتعملت نسخة: <b>" + res.name + "</b><br><a href='" + res.url + "' target='_blank' rel='noopener'>افتح النسخة</a> • بنسيب آخر " + res.kept + " نسخ.";
+    toast("✅ النسخة الاحتياطية اتعملت");
+  }, function (m) { msg.textContent = m; });
+}
+
+// ================= v13: المستخدمين وسجل التعديلات =================
+function loadUsers() {
+  post("adminUsers", {}, function (res) {
+    var box = document.getElementById("usrList");
+    clear(box);
+    res.users.forEach(function (u) {
+      var row = el("div", "lrow");
+      var info = el("div", "linfo");
+      info.appendChild(el("b", null, u.name));
+      info.appendChild(el("span", null, (u.role === "viewer" ? "مشرف — يشوف بس" : "أدمن — كل الصلاحيات") + (u.active ? "" : " • موقوف")));
+      row.appendChild(info);
+      if (isAdmin() && u.name !== res.me) {
+        var b1 = el("button", "btn-sm", u.role === "viewer" ? "خليه أدمن" : "خليه مشرف");
+        b1.type = "button";
+        b1.onclick = function () { saveUser(u.name, null, u.role === "viewer" ? "admin" : "viewer", u.active); };
+        var b2 = el("button", "btn-sm " + (u.active ? "danger" : "ok"), u.active ? "إيقاف" : "تشغيل");
+        b2.type = "button";
+        b2.onclick = function () { saveUser(u.name, null, u.role, !u.active); };
+        row.appendChild(b1); row.appendChild(b2);
+      }
+      box.appendChild(row);
+    });
+    loadEditLog();
+  });
+}
+function saveUser(name, pw, role, active) {
+  if (!isAdmin()) { toast("صلاحيتك «مشرف» — بتشوف بس."); return; }
+  var msg = document.getElementById("usrMsg");
+  msg.textContent = "⏳ جاري الحفظ...";
+  post("saveAdminUser", { name: name, newPassword: pw || "", role: role, active: active }, function () {
+    msg.textContent = "✅ اتحفظ.";
+    loadUsers();
+  }, function (m) { msg.textContent = m; });
+}
+function addUser() {
+  if (!isAdmin()) { toast("صلاحيتك «مشرف» — بتشوف بس."); return; }
+  var name = document.getElementById("nuName").value.trim();
+  var pw = document.getElementById("nuPw").value;
+  var role = document.getElementById("nuRole").value;
+  var msg = document.getElementById("usrMsg");
+  if (!name) { msg.textContent = "اكتب اسم المستخدم."; return; }
+  if (pw.length < 6) { msg.textContent = "كلمة السر 6 حروف/أرقام على الأقل."; return; }
+  msg.textContent = "⏳ جاري الحفظ...";
+  post("saveAdminUser", { name: name, newPassword: pw, role: role, active: true }, function () {
+    msg.textContent = "✅ اتضاف المستخدم. قوله كلمة السر بنفسك.";
+    document.getElementById("nuName").value = "";
+    document.getElementById("nuPw").value = "";
+    loadUsers();
+  }, function (m) { msg.textContent = m; });
+}
+function loadEditLog() {
+  post("editLog", {}, function (res) {
+    var box = document.getElementById("logList");
+    clear(box);
+    if (!res.log.length) { box.appendChild(el("div", "pempty", "مفيش تعديلات مسجلة.")); return; }
+    res.log.forEach(function (x) {
+      var row = el("div", "lrow");
+      var info = el("div", "linfo");
+      info.appendChild(el("b", null, x.op + " — " + x.who));
+      info.appendChild(el("span", null, (x.ts ? dayText(x.ts) + " " + timeText(x.ts) : "") + " • " + x.details));
+      row.appendChild(info);
+      box.appendChild(row);
+    });
+  });
+}
+
+// ================= v13: لينك الكشك =================
+function showKiosk() {
+  var base = location.href.split("?")[0].replace(/admin[^/]*\.html$/i, "index.html");
+  var url = base + "?kiosk=1";
+  document.getElementById("kioskLink").textContent = url;
+  var img = document.getElementById("kioskQr");
+  img.src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(url);
+  img.style.display = "block";
+}
+
 </script>
 <div class="sheet" id="instSheet" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:10000;align-items:flex-end;justify-content:center">
   <div style="background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px 16px 26px;max-height:85vh;overflow:auto">
