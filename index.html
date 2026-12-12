@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v13 - بصمة العمال - الصفحة الأصلية (index.html): صفحة التثبيت + عدّاد المحاولات ورسالة القفل بالعربي: زرار واحد بس حسب الحالة (حضور / انصراف) زي تطبيق الشركة + الشريط وزرار + -->
+<!-- v15 - بصمة العمال (index.html): v14 + أوفلاين (البصمة تتخزن على الموبايل وتتبعت لوحدها) + شيفت النهاردة من إعدادات السيرفر + طلب إجازة + وضع الكشك للتابلت المشترك + رسائل خطأ عربي -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -14,8 +14,9 @@
 <meta name="apple-mobile-web-app-title" content="بصمة العمال">
 <title>بصمة العمال - ترسانة جنوب البحر الأحمر</title>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#f4f6f9;color:#333;padding-bottom:70px}
+*{box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+body{margin:0;background:#f4f6f9;color:#333;padding-bottom:70px;line-height:1.7}
 .header{background:#fff;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,.05);border-radius:0 0 18px 18px}
 .u-info{display:flex;align-items:center;gap:12px}
 .avatar{width:46px;height:46px;background:#10b981 center/cover no-repeat;color:#fff;font-size:20px;font-weight:bold;border-radius:50%;display:flex;align-items:center;justify-content:center;border:0;padding:0;cursor:pointer;position:relative;flex:none}
@@ -28,18 +29,18 @@ body{margin:0;background:#f4f6f9;color:#333;padding-bottom:70px}
 .m-lbl{font-size:12px;color:#6b7280;margin-top:2px}
 .m-err{min-height:18px;font-size:13px;font-weight:bold;color:#b91c1c;margin:-4px 0 10px;line-height:1.5}
 .m-cancel{width:100%;background:#f3f4f6;color:#374151;border:none;padding:10px;border-radius:8px;font-size:14px;margin-top:8px}
-.cal{background:#fff;margin:12px 15px;padding:14px;border-radius:15px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.cal{background:#fff;margin:14px 15px;padding:15px;border-radius:18px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
 .cal-h{display:flex;justify-content:space-between;margin-bottom:10px;font-weight:bold;color:#374151;font-size:14px}
 .w-days{display:flex;justify-content:space-between;text-align:center}
 .d-box{padding:6px;border-radius:10px;font-size:13px;color:#6b7280;flex:1}
 .d-box.active{background:#2563eb;color:#fff;font-weight:bold}
-.card{background:#fff;margin:12px 15px;padding:18px;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,.05);text-align:center}
-.s-title{font-size:14px;font-weight:bold;color:#1f2937;margin-bottom:14px}
+.card{background:#fff;margin:14px 15px;padding:18px 16px;border-radius:18px;box-shadow:0 4px 12px rgba(0,0,0,.06);text-align:center}
+.s-title{font-size:15.5px;font-weight:bold;color:#1f2937;margin-bottom:14px;line-height:1.6}
 .timer{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:12px;direction:ltr}
 .t-box{background:#f8fafc;border:1px solid #e2e8f0;padding:8px 12px;border-radius:8px;font-size:18px;font-weight:bold;color:#1e293b;min-width:48px}
 .p-bar{width:100%;height:6px;background:#e2e8f0;border-radius:10px;overflow:hidden;margin-bottom:14px}
 .p-fill{height:100%;width:0%;background:#2563eb;transition:width .5s}
-.meta{text-align:right;font-size:13px;color:#6b7280;margin-bottom:14px;line-height:1.8}
+.meta{text-align:right;font-size:13.5px;color:#6b7280;margin-bottom:14px;line-height:1.9}
 video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;border:3px solid #2563eb;margin:0 auto 10px;display:none;background:#111}
 .cam-btn{background:#eff6ff;color:#2563eb;border:1px dashed #2563eb;padding:11px;border-radius:10px;font-size:14px;font-weight:bold;cursor:pointer;width:100%;margin-bottom:10px}
 .row{display:flex;gap:10px}
@@ -51,23 +52,23 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
 .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.65);z-index:9999;align-items:center;justify-content:center}
 .m-box{background:#fff;padding:20px;border-radius:14px;width:88%;max-width:350px;text-align:right}
 .m-box input{width:100%;padding:10px;margin:5px 0 12px;border:1px solid #ccc;border-radius:8px;font-size:14px}
-.s-btn{width:100%;background:#2563eb;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold;font-size:15px}
+.s-btn{width:100%;background:#2563eb;color:#fff;border:none;padding:14px;border-radius:12px;font-weight:bold;font-size:16px;min-height:50px;cursor:pointer}
 .nav{position:fixed;bottom:0;left:0;width:100%;background:#fff;display:flex;align-items:center;justify-content:space-around;padding:6px 0 8px;border-top:1px solid #eee;z-index:999;box-shadow:0 -2px 10px rgba(0,0,0,.04)}
-.n-item{text-align:center;font-size:11px;color:#64748b;cursor:pointer;flex:1;line-height:1.5;padding:4px 0}
+.n-item{text-align:center;font-size:11.5px;color:#64748b;cursor:pointer;flex:1;line-height:1.5;padding:6px 0}
 .n-item.active{color:#2563eb;font-weight:bold}
 .fab{width:58px;height:58px;flex:0 0 58px;border-radius:50%;background:#2563eb;color:#fff;border:4px solid #fff;font-size:30px;line-height:1;font-weight:bold;margin-top:-24px;box-shadow:0 6px 16px rgba(37,99,235,.45);cursor:pointer}
-.today{margin:6px 0 2px;text-align:right;font-size:13px;color:#374151}
+.today{margin:8px 0 2px;text-align:right;font-size:14px;color:#374151;line-height:1.9}
 .tline{padding:4px 0;border-bottom:1px dashed #eef2f7}
 .tline:last-child{border-bottom:none}
 .hint{background:#eff6ff;color:#1d4ed8;border-radius:10px;padding:10px;font-size:13px;margin-top:10px;line-height:1.7}
-.card2{background:#fff;margin:12px 15px;padding:16px;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.card2{background:#fff;margin:14px 15px;padding:16px;border-radius:18px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
 .sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;align-items:flex-end;justify-content:center}
 .sheet-box{background:#fff;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:16px 16px 22px;max-height:92vh;overflow:auto}
 .sheet-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:16px;font-weight:bold;color:#1f2937}
 .sheet-top button{border:none;background:#f3f4f6;border-radius:10px;width:34px;height:34px;font-size:16px}
 .cam-wrap{display:flex;justify-content:center;margin-bottom:8px}
 .cam-ph{width:140px;height:140px;border-radius:50%;border:3px dashed #cbd5e1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#94a3b8;padding:12px}
-.menu-item{display:block;width:100%;text-align:right;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;font-size:15px;font-weight:bold;color:#1f2937;margin-bottom:10px;font-family:inherit}
+.menu-item{display:block;width:100%;text-align:right;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:15px 14px;font-size:15px;font-weight:bold;color:#1f2937;margin-bottom:10px;font-family:inherit;min-height:52px;cursor:pointer}
 .inst{display:none;align-items:center;gap:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;margin:12px 0;padding:11px 12px;border-radius:12px;font-size:13px;font-weight:bold;line-height:1.5}
 .inst .txt{flex:1}
 .inst .go{background:#16a34a;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:bold;font-family:inherit;white-space:nowrap}
@@ -102,11 +103,11 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
 .bx.who{background:#2563eb;color:#fff;text-align:center}
 .who-n{font-size:20px;font-weight:bold}.who-s{font-size:13px;opacity:.9;margin-top:4px}
 .bx-t{font-weight:bold;color:#1f2937;font-size:15px;margin-bottom:8px}
-.kv{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f5f9;font-size:14px;color:#4b5563}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:14.5px;color:#4b5563;line-height:1.7}
 .kv b{font-size:17px;color:#1f2937}
 .money{display:flex;justify-content:space-between;align-items:center;margin-top:12px;background:#ecfdf5;border-radius:12px;padding:12px 14px;color:#065f46;font-weight:bold}
 .money b{font-size:24px}
-.note{margin-top:10px;font-size:12px;color:#6b7280;line-height:1.8}
+.note{margin-top:10px;font-size:13px;color:#6b7280;line-height:1.9}
 .wk{background:#fff;margin:10px 15px;padding:14px 16px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
 .wk-h{font-weight:bold;color:#1f2937;font-size:14px;margin-bottom:6px}
 .wk-st{font-size:12px;font-weight:bold;margin-bottom:8px}
@@ -121,6 +122,21 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
 .geo-steps{font-size:13px;line-height:1.9;color:#334155;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px}
 .geo-steps b{color:#0f172a}
 .vline{text-align:center;font-size:11px;color:#94a3b8;margin:6px 0 2px}
+.qbar{display:none;margin:12px 15px 0;padding:11px 12px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:13px;font-weight:bold;line-height:1.8}
+.qbar button{background:#b45309;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:13px;font-weight:bold;font-family:inherit;margin-inline-start:8px}
+.lbl{font-size:13px;color:#374151;font-weight:bold;margin:12px 0 5px;display:block}
+.inp{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;font-family:inherit;background:#fff}
+.kiosk{display:none;padding:16px 15px 30px}
+.kiosk h2{margin:0 0 4px;font-size:22px;color:#0e743a;text-align:center}
+.kiosk .ksub{text-align:center;font-size:13px;color:#6b7280;margin:0 0 16px}
+.kiosk .k-big{font-size:19px;padding:15px;text-align:center;letter-spacing:2px}
+.kiosk .k-err{min-height:22px;color:#b91c1c;font-weight:bold;font-size:14px;text-align:center;margin:10px 0}
+.kiosk .k-ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:14px;padding:26px;text-align:center;font-size:19px;font-weight:bold;display:none;line-height:1.7}
+.kiosk .k-ok.k-fail{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.kiosk .k-qr{text-align:center;margin-top:16px;font-size:12px;color:#6b7280;line-height:1.8;word-break:break-all}
+.kiosk .k-qr img{width:170px;height:170px;display:block;margin:0 auto 6px;border:1px solid #e2e8f0;border-radius:10px}
+body.kiosk-on .header,body.kiosk-on .cal,body.kiosk-on .card,body.kiosk-on .card2,body.kiosk-on .nav,body.kiosk-on .inst,body.kiosk-on .qbar{display:none!important}
+body.kiosk-on{padding-bottom:20px}
 </style>
 </head>
 <body>
@@ -138,13 +154,15 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
   <button type="button" class="x" onclick="hideInst()">✕</button>
 </div>
 
+<div class="qbar" id="qBar"></div>
+
 <div class="cal">
   <div class="cal-h"><span id="mTxt"></span><span id="dTxt"></span></div>
   <div class="w-days" id="wDays"></div>
 </div>
 
 <div class="card">
-  <div class="s-title">شيفت صباحي (6:00 صباحاً - 3:00 مساءً) + (أوفر)</div>
+  <div class="s-title" id="shiftTitle">شيفت النهاردة</div>
   <div class="timer">
     <div class="t-box" id="tH">00</div><div class="t-box" id="tM">00</div><div class="t-box" id="tS">00</div><b>HRS</b>
   </div>
@@ -188,10 +206,11 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
     <div class="sheet-top"><b>القائمة</b><button type="button" onclick="closeMenu()">✕</button></div>
     <button type="button" class="menu-item" onclick="closeMenu();logs()">📊 سجل بصماتي</button>
     <button type="button" class="menu-item" onclick="closeMenu();openM()">👤 بياناتي</button>
+    <button type="button" class="menu-item" onclick="closeMenu();openLv()">🌴 طلب إجازة</button>
     <button type="button" class="menu-item" onclick="closeMenu();openGeo()">📍 إذن الموقع</button>
     <button type="button" class="menu-item" onclick="closeMenu();openInstall()">📲 تثبيت التطبيق على الموبايل</button>
     <button type="button" class="menu-item" onclick="location.reload()">🔄 تحديث الصفحة</button>
-    <div class="vline">النسخة 14</div>
+    <div class="vline">النسخة 15</div>
   </div>
 </div>
 
@@ -199,11 +218,12 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
   <div class="sheet-box">
     <div class="sheet-top"><b>الإعدادات</b><button type="button" onclick="closeSettings()">✕</button></div>
     <button type="button" class="menu-item" onclick="closeSettings();openM()">👤 بياناتي</button>
+    <button type="button" class="menu-item" onclick="closeSettings();openLv()">🌴 طلب إجازة ورصيدي</button>
     <button type="button" class="menu-item" onclick="closeSettings();openPhoto()">🖼️ الصورة الشخصية</button>
     <button type="button" class="menu-item" onclick="closeSettings();openGeo()">📍 إذن الموقع</button>
     <button type="button" class="menu-item" onclick="closeSettings();openInstall()">📲 تثبيت التطبيق على الموبايل</button>
     <button type="button" class="menu-item" onclick="location.reload()">🔄 تحديث الصفحة</button>
-    <div class="vline">النسخة 14</div>
+    <div class="vline">النسخة 15</div>
   </div>
 </div>
 
@@ -244,6 +264,42 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
 </div>
 
 
+<div class="sheet" id="lvSheet">
+  <div class="sheet-box">
+    <div class="sheet-top"><b>🌴 طلب إجازة</b><button type="button" onclick="closeLv()">✕</button></div>
+    <div class="note" id="lvBal" style="margin-top:0">⏳ جاري التحميل...</div>
+    <label class="lbl" for="lvFrom">من تاريخ</label>
+    <input class="inp" type="date" id="lvFrom">
+    <label class="lbl" for="lvDays">عدد الأيام</label>
+    <input class="inp" type="number" id="lvDays" min="1" max="60" value="1" inputmode="numeric">
+    <label class="lbl" for="lvNote">السبب (اختياري)</label>
+    <input class="inp" type="text" id="lvNote" placeholder="مثال: سفر">
+    <button type="button" class="s-btn" id="lvSend" onclick="sendLeave()" style="margin-top:14px">ابعت الطلب للإدارة</button>
+    <div class="note" id="lvMsg"></div>
+    <div class="bx-t" style="margin-top:16px">📋 طلباتي</div>
+    <div id="lvList"></div>
+  </div>
+</div>
+
+<div class="kiosk" id="kiosk">
+  <h2>بصمة العمال</h2>
+  <p class="ksub">ترسانة جنوب البحر الأحمر • بصمة من التابلت المشترك</p>
+  <div id="kForm">
+    <label class="lbl" for="kId">رقم العامل أو رقم التليفون</label>
+    <input class="inp k-big" type="tel" id="kId" inputmode="numeric" autocomplete="off">
+    <label class="lbl" for="kPin">الرقم السري (4 أرقام)</label>
+    <input class="inp k-big" type="password" id="kPin" inputmode="numeric" maxlength="4" autocomplete="off">
+    <button type="button" class="s-btn" onclick="kioskLogin()" style="margin-top:16px;padding:16px;font-size:18px">متابعة للبصمة</button>
+    <div class="k-err" id="kErr"></div>
+    <div class="note" style="text-align:center">التابلت مش بيحفظ رقمك السري. لو النت قطع وقت البصمة، البصمة ما بتتسجلش — كلم المشرف.</div>
+  </div>
+  <div class="k-ok" id="kDone">✅ اتسجلت البصمة<br><span style="font-size:14px;font-weight:normal">الشاشة هترجع لوحدها للعامل اللي بعده</span></div>
+  <div class="k-qr">
+    <img id="kQr" alt="QR" onerror="this.style.display='none'">
+    لينك الكشك (افتحه على التابلت مرة واحدة وثبّته):<br><span id="kLink"></span>
+  </div>
+</div>
+
 <div class="hist" id="hist">
   <div class="h-top"><b>سجل بصماتي</b><button type="button" onclick="closeH()">إغلاق ✕</button></div>
 
@@ -280,8 +336,9 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
 <script>
 var API_URL="https://script.google.com/macros/s/AKfycbya6to5WDi4p8U76uDse7nSA8FVR9MhijKmqu_c8KqAHMjaOo9rhChlKRutI_F6YkEr5g/exec";
 // ⚠️ MAX=10000 ده للتجربة من البيت. رجّعها 250 قبل أي عامل حقيقي.
-var LAT=26.684146,LON=33.933166,MAX=100000,img=null,camOn=false,tmr=null,sName="",sJob="",sDept="",sId="",sPin="",sWid="";
-var V_PAGE=14,curStart=0,staleStart=null,serverPending=null,geoState="unknown";
+var LAT=26.684146,LON=33.933166,MAX=10000,img=null,camOn=false,tmr=null,sName="",sJob="",sDept="",sId="",sPin="",sWid="";
+var V_PAGE=15,curStart=0,staleStart=null,serverPending=null,geoState="unknown";
+var KIOSK=/[?&]kiosk=1/.test(location.search); // وضع الكشك: تابلت مشترك، مفيش بيانات بتتحفظ
 
 function pinErr(r){
   if(r.error==='locked')return '🔒 حاولت بالرقم السري غلط كتير. استنى '+(r.retryMin||15)+' دقيقة وجرب تاني، أو كلم الإدارة.';
@@ -306,7 +363,7 @@ function init(){
   document.getElementById('wDays').innerHTML=h;
   sName=g('wn')||"";sJob=g('wj')||"";sDept=g('wd')||"";sId=g('wi')||"";sPin=g('wp')||"";sWid=g('ww')||"";
   upd();
-  if(!(sId&&sPin))openM();
+  if(!KIOSK&&!(sId&&sPin))openM();
 }
 
 function upd(){
@@ -638,7 +695,7 @@ function startTimer(st){
     document.getElementById('tH').innerText=String(Math.floor(df/3600)).padStart(2,'0');
     document.getElementById('tM').innerText=String(Math.floor((df%3600)/60)).padStart(2,'0');
     document.getElementById('tS').innerText=String(df%60).padStart(2,'0');
-    document.getElementById('pFill').style.width=Math.min(df/32400*100,100)+'%';
+    document.getElementById('pFill').style.width=Math.min(df/((todayReq||reqToday()||9)*3600)*100,100)+'%';
     var lf=document.getElementById('leftTxt');
     if(lf){
       if(todayReq>0){
@@ -670,35 +727,56 @@ function send(type){
   b1.disabled=b2.disabled=true;m.innerText="⏳ جاري التحقق من الموقع...";
   var lbl=sJob?sName+" ("+sJob+")":sName;
   navigator.geolocation.getCurrentPosition(function(pos){
-    var d=Math.round(dist(LAT,LON,pos.coords.latitude,pos.coords.longitude)),t=new Date().toLocaleString('ar-EG');
-    if(d<=MAX){
-      fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({workerId:sId,pin:sPin,name:lbl,type:type,time:t,distance:d,image:img,lat:pos.coords.latitude,lon:pos.coords.longitude})}).then(function(r){return r.json()}).then(function(res){
-        if(!res.ok){
-          m.innerText=pinErr(res)?(res.error==='locked'?pinErr(res):"❌ "+pinErr(res)):"❌ اترفض: "+res.error;
-          b1.disabled=b2.disabled=false;return;
-        }
-        syncName(res.name);
-        m.textContent="✅ تم تسجيل "+type+" ("+d+" متر)";
-        img=null;document.getElementById('preview').style.display='none';document.getElementById('camBtn').innerText="📸 تشغيل الكاميرا";
-        var ph=document.getElementById('camPh'); if(ph) ph.style.display='flex';
-        if(type==='حضور'){
-          var st0=Date.now();setStart(st0);
-          startTimer(st0);
-        }else{
-          stopTimer();
-        }
-        b1.disabled=b2.disabled=false;
-        closePunch();
-        toast("✅ اتسجل "+type+" ("+d+" متر)");
-        loadToday();
-      }).catch(function(){
-        m.innerText="❌ فشل الإرسال، جرّب تاني";
-        b1.disabled=b2.disabled=false;
-      });
-    }else{
+    var d=Math.round(dist(LAT,LON,pos.coords.latitude,pos.coords.longitude));
+    if(d>MAX){
       m.innerText="❌ أنت بعيد عن موقع الشغل ("+d+" متر)";
-      b1.disabled=b2.disabled=false;
+      b1.disabled=b2.disabled=false;return;
     }
+    var item={cid:newCid(),workerId:sId,pin:sPin,name:lbl,type:type,
+              time:new Date().toLocaleString('ar-EG'),punchAt:new Date().toISOString(),
+              distance:d,image:img,lat:pos.coords.latitude,lon:pos.coords.longitude,queued:false};
+    m.innerText="⏳ جاري الإرسال...";
+    postPunch(item,function(res){
+      if(!KIOSK) syncName(res.name);
+      m.textContent="✅ تم تسجيل "+type+" ("+d+" متر)";
+      img=null;
+      var pv=document.getElementById('preview'); if(pv) pv.style.display='none';
+      var cb=document.getElementById('camBtn'); if(cb) cb.innerText="📸 تشغيل الكاميرا";
+      var ph=document.getElementById('camPh'); if(ph) ph.style.display='flex';
+      if(!KIOSK){
+        if(type==='حضور'){ var st0=Date.now();setStart(st0);startTimer(st0); }
+        else { stopTimer(); }
+      }
+      b1.disabled=b2.disabled=false;
+      closePunch();
+      toast("✅ اتسجل "+type+" ("+d+" متر)");
+      if(KIOSK){ kioskDone(true); } else { loadToday(); }
+    },function(code,res,biz){
+      b1.disabled=b2.disabled=false;
+      if(biz){ m.innerText="❌ "+errAr(code,res); return; }
+      if(KIOSK){
+        // الكشك تابلت مشترك: ممنوع نحفظ رقم سري على الجهاز، فمفيش طابور أوفلاين هنا
+        m.innerText="❌ مفيش نت أو السيرفر مش راضي. البصمة ما اتسجلتش — كلم المشرف.";
+        img=null;
+        var pv3=document.getElementById('preview'); if(pv3) pv3.style.display='none';
+        var cb3=document.getElementById('camBtn'); if(cb3) cb3.innerText="📸 تشغيل الكاميرا";
+        var ph3=document.getElementById('camPh'); if(ph3) ph3.style.display='flex';
+        toast('⚠️ البصمة ما اتسجلتش — مفيش نت');
+        closePunch();
+        kioskDone(false);
+        return;
+      }
+      // مفيش نت أو السيرفر مش راضي: بنحفظ البصمة على الموبايل وبتتبعت لوحدها
+      queueAdd(item);
+      m.innerText="📴 مفيش نت أو السيرفر مش راضي. البصمة اتحفظت على الموبايل وهتتبعت لوحدها أول ما النت يرجع.";
+      img=null;
+      var pv2=document.getElementById('preview'); if(pv2) pv2.style.display='none';
+      var cb2=document.getElementById('camBtn'); if(cb2) cb2.innerText="📸 تشغيل الكاميرا";
+      var ph2=document.getElementById('camPh'); if(ph2) ph2.style.display='flex';
+      toast('📴 البصمة اتحفظت على الموبايل');
+      closePunch();
+      if(KIOSK) kioskDone();
+    });
   },function(err){
     b1.disabled=b2.disabled=false;
     m.innerText=geoErrText(err);
@@ -707,8 +785,16 @@ function send(type){
 }
 
 init();
-resumeSavedStart();
-loadToday();
+if(KIOSK){
+  kioskBoot();
+}else{
+  resumeSavedStart();
+  loadConfig(function(){ paintShift(); loadToday(); });
+  qPaint();
+  flushQueue();
+  window.addEventListener('online',function(){ flushQueue(); });
+  setInterval(function(){ if(qRead().length) flushQueue(); },60000);
+}
 geoWatch();
 
 // ================= v14: عدّاد البصمة + إذن الموقع =================
@@ -788,6 +874,260 @@ function testGeo(){
     geoWatch(); paintGeo();
   },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
 }
+
+// ================= v15: إعدادات الشيفت من السيرفر + الأوفلاين + طلب إجازة + وضع الكشك =================
+var CFG = { week: [0, 0, 0, 0, 0, 0, 0], shiftStart: 360, loaded: false, dow: null, today: '' };
+
+function toMin(t) { var m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : 360; }
+function hhmm(m) { m = ((m % 1440) + 1440) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+
+function loadCfgCache() {
+  try {
+    var c = JSON.parse(localStorage.getItem('p_cfg') || 'null');
+    if (c) {
+      if (c.week) CFG.week = c.week;
+      if (typeof c.shiftStart === 'number') CFG.shiftStart = c.shiftStart;
+      if (typeof c.lat === 'number') LAT = c.lat;
+      if (typeof c.lon === 'number') LON = c.lon;
+      if (typeof c.max === 'number') MAX = c.max;
+    }
+  } catch (e) {}
+  paintShift();
+}
+function loadConfig(cb) {
+  fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'config' }) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) {
+      if (r && r.ok) {
+        if (r.week) CFG.week = r.week;
+        CFG.shiftStart = toMin(r.shiftStart);
+        CFG.dow = (typeof r.dow === 'number') ? r.dow : null;
+        CFG.today = r.today || '';
+        if (typeof r.lat === 'number') LAT = r.lat;
+        if (typeof r.lon === 'number') LON = r.lon;
+        if (typeof r.max === 'number') MAX = r.max;
+        CFG.loaded = true;
+        try { localStorage.setItem('p_cfg', JSON.stringify({ week: CFG.week, shiftStart: CFG.shiftStart, lat: LAT, lon: LON, max: MAX })); } catch (e) {}
+        paintShift();
+      }
+      if (cb) cb();
+    }).catch(function () { loadCfgCache(); if (cb) cb(); });
+}
+function todayDow() {
+  if (CFG.dow !== null && CFG.today === dayKey(new Date())) return CFG.dow;
+  return new Date().getDay();
+}
+function reqToday() {
+  var h = CFG.week[todayDow()];
+  return (typeof h === 'number' && h > 0) ? h : 0;
+}
+function paintShift() {
+  var t = document.getElementById('shiftTitle');
+  if (!t) return;
+  var h = reqToday();
+  if (!h) { t.textContent = 'النهاردة إجازة أسبوعية'; return; }
+  t.textContent = 'شيفت النهاردة: من ' + hhmm(CFG.shiftStart) + ' لـ ' + hhmm(CFG.shiftStart + h * 60) + ' (' + h + ' ساعة)';
+}
+
+// ================= رسائل الأخطاء بالعربي =================
+function errAr(code, res) {
+  var m = {
+    wrong_id_or_pin: 'رقم التليفون أو الرقم السري غلط.',
+    locked: 'حاولت بالرقم السري غلط كتير. استنى ' + ((res && res.retryMin) || 15) + ' دقيقة أو كلم الإدارة.',
+    disabled: 'حسابك موقوف عند الإدارة. كلم المشرف.',
+    out_of_range: 'أنت بعيد عن موقع الشغل (' + ((res && res.distance) || '') + ' متر).',
+    no_location: 'مفيش موقع في البصمة. لازم إذن الموقع يبقى مفتوح.',
+    bad_type: 'نوع البصمة غلط.',
+    server_error: 'السيرفر مش راضي يستقبل دلوقتي. البصمة اتحفظت على الموبايل وهتتبعت لوحدها.',
+    network: 'مفيش نت.'
+  };
+  return m[code] || ('حصلت مشكلة: ' + (code || 'مش معروفة'));
+}
+
+// ================= الأوفلاين: البصمة تتخزن وتتبعت لوحدها =================
+var QK = 'p_queue', RK = 'p_rej';
+function qRead() { try { var a = JSON.parse(localStorage.getItem(QK) || '[]'); return (a && a.length !== undefined) ? a : []; } catch (e) { return []; } }
+function qWrite(a) { try { localStorage.setItem(QK, JSON.stringify(a)); } catch (e) { toast('مساحة الموبايل امتلت — امسح صور أو كلم الإدارة'); } qPaint(); }
+function rRead() { try { var a = JSON.parse(localStorage.getItem(RK) || '[]'); return (a && a.length !== undefined) ? a : []; } catch (e) { return []; } }
+function rWrite(a) { try { localStorage.setItem(RK, JSON.stringify(a.slice(-5))); } catch (e) {} qPaint(); }
+function newCid() { return 'c' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+function queueAdd(item) {
+  var a = qRead();
+  a.push(item);
+  if (a.length > 30) a = a.slice(a.length - 30);
+  qWrite(a);
+}
+function qPaint() {
+  var el = document.getElementById('qBar');
+  if (!el) return;
+  var n = qRead().length, rej = rRead();
+  var txt = '';
+  if (n) txt += '📴 فيه <b>' + n + '</b> بصمة محفوظة على الموبايل ومستنية النت — هتتبعت لوحدها. ';
+  if (rej.length) txt += '⚠️ ' + rej.length + ' بصمة اترفضت من السيرفر (' + rej[rej.length - 1].why + '). ';
+  if (!txt) { el.style.display = 'none'; return; }
+  el.innerHTML = txt + (n ? '<button type="button" onclick="flushQueue(true)">ابعت دلوقتي</button>' : '') +
+    (rej.length ? '<button type="button" onclick="clearRej()">مسح التنبيه</button>' : '');
+  el.style.display = 'block';
+}
+function clearRej() { rWrite([]); }
+
+// بيبعت بصمة واحدة. ok(res) لو نجحت، bad(code,res,business) لو فشلت
+function postPunch(item, ok, bad) {
+  fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(item) })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      if (res && res.ok) { ok(res); return; }
+      var code = (res && res.error) || '';
+      if (code === 'server_error' || code === '') { bad(code, res, false); return; }
+      bad(code, res, true);
+    })
+    .catch(function () { bad('network', null, false); });
+}
+
+var flushing = false;
+function flushQueue(manual) {
+  if (flushing) return;
+  var a = qRead();
+  if (!a.length) { if (manual) toast('مفيش بصمات مستنية'); return; }
+  flushing = true;
+  var done = 0;
+  function step() {
+    if (!a.length) {
+      flushing = false;
+      qWrite(a);
+      if (manual) toast('✅ اتبعتت البصمات المستنية');
+      if (!KIOSK) loadToday();
+      return;
+    }
+    var it = a[0];
+    it.queued = true;
+    postPunch(it,
+      function () { a.shift(); qWrite(a); done++; step(); },
+      function (code, res, biz) {
+        if (biz) {
+          // مرفوض نهائي (رقم سري اتغير / بعيد عن المكان) - مش بنفضل نحاول تاني
+          var rej = rRead(); rej.push({ type: it.type, at: it.punchAt, why: errAr(code, res) }); rWrite(rej);
+          a.shift(); qWrite(a); step();
+        } else {
+          flushing = false;
+          qPaint();
+          if (manual) toast('مفيش نت دلوقتي — البصمة لسه محفوظة');
+        }
+      });
+  }
+  step();
+}
+
+// ================= طلب إجازة من التطبيق =================
+function openLv() {
+  if (!sId || !sPin) { openM(); return; }
+  closeMenu();
+  var f = document.getElementById('lvFrom');
+  if (f && !f.value) f.value = dayKey(new Date());
+  document.getElementById('lvMsg').innerText = '';
+  document.getElementById('lvSheet').style.display = 'flex';
+  loadMyLeaves();
+}
+function closeLv() { document.getElementById('lvSheet').style.display = 'none'; }
+function loadMyLeaves() {
+  var bal = document.getElementById('lvBal'), list = document.getElementById('lvList');
+  bal.textContent = '⏳ جاري التحميل...';
+  list.innerHTML = '';
+  fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'myLeaves', id: sId, pin: sPin }) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) {
+      if (!r.ok) { bal.textContent = errAr(r.error, r); return; }
+      var b = r.balance || {};
+      bal.textContent = 'رصيد الإجازة: شغلت ' + b.worked + ' يوم من ' + b.need + ' يوم' + (b.ok ? ' — يحق لك تطلب إجازة (يوم السفر مدفوع).' : ' — لسه ناقص ' + (b.need - b.worked) + ' يوم.');
+      if (!r.requests || !r.requests.length) { list.innerHTML = '<div class="note">مفيش طلبات قبل كده.</div>'; return; }
+      var h = '';
+      r.requests.forEach(function (q) {
+        var col = q.status === 'موافق' ? '#166534' : (q.status === 'مرفوض' ? '#b91c1c' : '#b45309');
+        h += '<div class="kv"><span>من ' + q.start + ' — ' + q.days + ' يوم' + (q.note ? ' • ' + q.note : '') + '</span><b style="color:' + col + ';font-size:15px">' + (q.status || '-') + '</b></div>';
+        if (q.reply) h += '<div class="note">رد الإدارة: ' + q.reply + '</div>';
+      });
+      list.innerHTML = h;
+    }).catch(function () { bal.textContent = '⚠️ مفيش نت — جرّب تاني.'; });
+}
+function sendLeave() {
+  var from = document.getElementById('lvFrom').value;
+  var days = Number(document.getElementById('lvDays').value);
+  var note = document.getElementById('lvNote').value;
+  var msg = document.getElementById('lvMsg'), bt = document.getElementById('lvSend');
+  if (!from) { msg.innerText = 'اختار تاريخ البداية.'; return; }
+  if (!(days >= 1 && days <= 60)) { msg.innerText = 'عدد الأيام من 1 لـ 60.'; return; }
+  msg.innerText = '⏳ جاري الإرسال...';
+  bt.disabled = true;
+  fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'reqLeave', id: sId, pin: sPin, start: from, days: days, note: note }) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) {
+      bt.disabled = false;
+      if (!r.ok) { msg.innerText = errAr(r.error, r) + (r.message ? ' ' + r.message : ''); return; }
+      msg.innerText = '✅ ' + (r.message || 'طلبك اتبعت للإدارة.');
+      document.getElementById('lvNote').value = '';
+      loadMyLeaves();
+    }).catch(function () { bt.disabled = false; msg.innerText = '⚠️ مفيش نت — جرّب تاني.'; });
+}
+
+// ================= وضع الكشك (تابلت مشترك) =================
+function kioskBoot() {
+  // تابلت مشترك: بنمسح أي بيانات عامل قديمة اتخزنت على الجهاز قبل كده
+  try {
+    ['wi', 'wp', 'wn', 'ww', 'wd', 'wj', 'ph', 'st', 'stTxt', 'stDay'].forEach(function (k) { localStorage.removeItem('p_' + k); });
+  } catch (e) {}
+  sId = ''; sPin = ''; sName = ''; sWid = ''; sJob = ''; sDept = ''; img = null;
+  document.body.className = 'kiosk-on';
+  document.getElementById('kiosk').style.display = 'block';
+  var u = location.origin + location.pathname + '?kiosk=1';
+  var lk = document.getElementById('kLink');
+  if (lk) lk.textContent = u;
+  var qr = document.getElementById('kQr');
+  if (qr) qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(u);
+  kioskForm();
+}
+function kioskForm() {
+  sId = ''; sPin = ''; sName = ''; sWid = ''; img = null;
+  var p = document.getElementById('preview'); if (p) { p.style.display = 'none'; }
+  var v = document.getElementById('video'); if (v) { v.style.display = 'none'; }
+  var ph = document.getElementById('camPh'); if (ph) ph.style.display = 'flex';
+  var cb = document.getElementById('camBtn'); if (cb) cb.innerText = '📸 تشغيل الكاميرا';
+  document.getElementById('kForm').style.display = 'block';
+  document.getElementById('kDone').style.display = 'none';
+  document.getElementById('kId').value = '';
+  document.getElementById('kPin').value = '';
+  document.getElementById('kErr').innerText = '';
+  try { document.getElementById('kId').focus(); } catch (e) {}
+}
+function kioskLogin() {
+  var id = digits(document.getElementById('kId').value), pin = digits(document.getElementById('kPin').value), e = document.getElementById('kErr');
+  if (!/^\d{4,15}$/.test(id)) { e.innerText = 'اكتب رقم العامل أو رقم تليفونك.'; return; }
+  if (!/^\d{4}$/.test(pin)) { e.innerText = 'الرقم السري 4 أرقام.'; return; }
+  e.innerText = '⏳ بنتحقق...';
+  fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'login', id: id, pin: pin }) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) {
+      if (!r.ok) { e.innerText = errAr(r.error, r); return; }
+      sId = id; sPin = pin; sName = String(r.name || ''); sWid = String(r.id || ''); sJob = ''; sDept = '';
+      punchState = 'unknown';
+      document.getElementById('kForm').style.display = 'none';
+      openPunch();
+    }).catch(function () { e.innerText = 'مفيش نت على التابلت. جرّب تاني.'; });
+}
+function kioskDone(ok) {
+  sId = ''; sPin = ''; sName = ''; sWid = ''; img = null;
+  var d = document.getElementById('kDone');
+  if (ok === false) {
+    d.className = 'k-ok k-fail';
+    d.innerHTML = '❌ البصمة ما اتسجلتش<br><span style="font-size:14px;font-weight:normal">مفيش نت أو السيرفر مش راضي. كلم المشرف.</span>';
+  } else {
+    d.className = 'k-ok';
+    d.innerHTML = '✅ اتسجلت البصمة<br><span style="font-size:14px;font-weight:normal">الشاشة هترجع لوحدها للعامل اللي بعده</span>';
+  }
+  document.getElementById('kDone').style.display = 'block';
+  document.getElementById('kForm').style.display = 'none';
+  setTimeout(kioskForm, 6000);
+}
+
 </script>
 <div class="sheet" id="instSheet" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:10000;align-items:flex-end;justify-content:center">
   <div style="background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px 16px 26px;max-height:85vh;overflow:auto">
