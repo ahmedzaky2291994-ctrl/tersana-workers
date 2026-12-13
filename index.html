@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v15 - بصمة العمال (index.html): v14 + أوفلاين (البصمة تتخزن على الموبايل وتتبعت لوحدها) + شيفت النهاردة من إعدادات السيرفر + طلب إجازة + وضع الكشك للتابلت المشترك + رسائل خطأ عربي -->
+<!-- v16 - بصمة العمال (index.html): v15 + شريط أيام بيتنقر + كارت لليوم المختار (الشيفت / الحضور / الانصراف / الساعات / الحالة) -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -122,6 +122,32 @@ video,img#preview{width:140px;height:140px;object-fit:cover;border-radius:50%;bo
 .geo-steps{font-size:13px;line-height:1.9;color:#334155;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px}
 .geo-steps b{color:#0f172a}
 .vline{text-align:center;font-size:11px;color:#94a3b8;margin:6px 0 2px}
+.ld{display:none;margin:8px 0 4px;padding:9px 12px;border-radius:11px;background:#eff6ff;color:#1d4ed8;font-size:12.5px;font-weight:bold;line-height:1.8;text-align:center}
+.ld.err{background:#fffbeb;color:#92400e}
+.ld button{background:#b45309;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:bold;font-family:inherit;margin-top:4px}
+.w-days .d-box{border:0;background:transparent;font-family:inherit;cursor:pointer;position:relative;line-height:1.5;padding:8px 4px 14px;min-height:46px}
+.w-days .d-box .dot{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#2563eb}
+.w-days .d-box.active{background:#2563eb;color:#fff;font-weight:bold}
+.w-days .d-box.active .dot{background:#fff}
+.dayc{background:#fff;margin:14px 15px;padding:16px;border-radius:18px;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.dayc .d-shift{text-align:center;font-size:15px;font-weight:bold;color:#1f2937;line-height:1.7}
+.dayc .d-status{text-align:center;font-size:16px;font-weight:bold;margin-top:2px}
+.dayc .d-status.ok{color:#16a34a}
+.dayc .d-status.warn{color:#b45309}
+.dayc .d-status.bad{color:#b91c1c}
+.dayc .d-status.live{color:#2563eb}
+.dayc .d-status.mute{color:#6b7280}
+.dayc .d-body{display:flex;align-items:center;gap:10px;margin-top:14px;border:1px solid #e2e8f0;border-radius:14px;padding:12px}
+.dayc .d-rows{flex:1 1 auto;display:flex;flex-direction:column;gap:9px;min-width:0;justify-content:flex-start}
+.dayc .d-row{display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:14.5px;white-space:nowrap}
+.dayc .d-row b{font-variant-numeric:tabular-nums;letter-spacing:.4px;color:#1f2937}
+.dayc .d-row .ic{font-size:14px;font-weight:bold;flex:none}
+.dayc .d-row .ic.in{color:#16a34a}
+.dayc .d-row .ic.out{color:#dc2626}
+.dayc .d-row .zone{font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dayc .d-hours{display:flex;align-items:center;gap:5px;font-size:14.5px;font-weight:bold;color:#1f2937;border-right:1px solid #eef2f7;padding-right:10px;flex:0 0 auto}
+.dayc .d-hours b{font-variant-numeric:tabular-nums}
+.dayc .d-note{margin-top:10px;font-size:12.5px;color:#6b7280;text-align:center;line-height:1.9;min-height:18px}
 .qbar{display:none;margin:12px 15px 0;padding:11px 12px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:13px;font-weight:bold;line-height:1.8}
 .qbar button{background:#b45309;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:13px;font-weight:bold;font-family:inherit;margin-inline-start:8px}
 .lbl{font-size:13px;color:#374151;font-weight:bold;margin:12px 0 5px;display:block}
@@ -161,8 +187,21 @@ body.kiosk-on{padding-bottom:20px}
   <div class="w-days" id="wDays"></div>
 </div>
 
-<div class="card">
-  <div class="s-title" id="shiftTitle">شيفت النهاردة</div>
+<div class="dayc" id="dayCard">
+  <div class="d-shift" id="dShift">—</div>
+  <div class="d-status mute" id="dStatus">—</div>
+  <div class="d-body">
+    <div class="d-rows">
+      <div class="d-row"><span class="ic in">→</span><b id="dIn">—</b><span class="zone">📍 Zone 1</span></div>
+      <div class="d-row"><span class="ic out">←</span><b id="dOut">—</b><span class="zone">📍 Zone 1</span></div>
+    </div>
+    <div class="d-hours"><span>🕒</span><b id="dHours">—</b></div>
+  </div>
+  <div class="d-note" id="dNote"></div>
+</div>
+
+<div class="card" id="todayCard">
+  <div class="s-title" id="shiftTitle">بصمة النهاردة</div>
   <div class="timer">
     <div class="t-box" id="tH">00</div><div class="t-box" id="tM">00</div><div class="t-box" id="tS">00</div><b>HRS</b>
   </div>
@@ -171,6 +210,7 @@ body.kiosk-on{padding-bottom:20px}
     <div>🕒 <span id="inTxt">جاهز لتسجيل الحضور</span></div>
     <div>📍 Zone 1 - ترسانة جنوب البحر الأحمر</div>
   </div>
+  <div class="ld" id="ldLine" style="display:none"></div>
   <div class="left" id="leftTxt"></div>
   <div class="today" id="todayBox"></div>
   <div id="actionBox"></div>
@@ -210,7 +250,7 @@ body.kiosk-on{padding-bottom:20px}
     <button type="button" class="menu-item" onclick="closeMenu();openGeo()">📍 إذن الموقع</button>
     <button type="button" class="menu-item" onclick="closeMenu();openInstall()">📲 تثبيت التطبيق على الموبايل</button>
     <button type="button" class="menu-item" onclick="location.reload()">🔄 تحديث الصفحة</button>
-    <div class="vline">النسخة 15</div>
+    <div class="vline">النسخة 16</div>
   </div>
 </div>
 
@@ -223,7 +263,7 @@ body.kiosk-on{padding-bottom:20px}
     <button type="button" class="menu-item" onclick="closeSettings();openGeo()">📍 إذن الموقع</button>
     <button type="button" class="menu-item" onclick="closeSettings();openInstall()">📲 تثبيت التطبيق على الموبايل</button>
     <button type="button" class="menu-item" onclick="location.reload()">🔄 تحديث الصفحة</button>
-    <div class="vline">النسخة 15</div>
+    <div class="vline">النسخة 16</div>
   </div>
 </div>
 
@@ -337,8 +377,13 @@ body.kiosk-on{padding-bottom:20px}
 var API_URL="https://script.google.com/macros/s/AKfycbya6to5WDi4p8U76uDse7nSA8FVR9MhijKmqu_c8KqAHMjaOo9rhChlKRutI_F6YkEr5g/exec";
 // ⚠️ MAX=10000 ده للتجربة من البيت. رجّعها 250 قبل أي عامل حقيقي.
 var LAT=26.684146,LON=33.933166,MAX=10000,img=null,camOn=false,tmr=null,sName="",sJob="",sDept="",sId="",sPin="",sWid="";
-var V_PAGE=15,curStart=0,staleStart=null,serverPending=null,geoState="unknown";
+var V_PAGE=16,curStart=0,staleStart=null,serverPending=null,geoState="unknown";
 var KIOSK=/[?&]kiosk=1/.test(location.search); // وضع الكشك: تابلت مشترك، مفيش بيانات بتتحفظ
+var MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var selDay=dayKey(new Date()),dayCache={}; // اليوم المختار + كاش بيانات الشهور من السيرفر
+var CFG={week:[0,0,0,0,0,0,0],shiftStart:360,loaded:false,dow:null,today:''}; // إعدادات الشيفت (من السيرفر أو الكاش)
+var QK="p_queue",RK="p_rej"; // مفاتيح طابور الأوفلاين
 
 function pinErr(r){
   if(r.error==='locked')return '🔒 حاولت بالرقم السري غلط كتير. استنى '+(r.retryMin||15)+' دقيقة وجرب تاني، أو كلم الإدارة.';
@@ -355,12 +400,7 @@ function dayAr(sd){try{return new Date(sd+'T12:00:00').toLocaleDateString('ar-EG
 function startOfToday(hhmm){if(!hhmm)return null;var p=String(hhmm).split(":");if(p.length<2)return null;var d=new Date();d.setHours(Number(p[0]),Number(p[1]),0,0);return d.getTime()>Date.now()?null:d.getTime()}
 
 function init(){
-  var n=new Date(),ms=["January","February","March","April","May","June","July","August","September","October","November","December"],ds=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-  document.getElementById('mTxt').innerText=ms[n.getMonth()]+" "+n.getFullYear();
-  document.getElementById('dTxt').innerText="("+ds[n.getDay()]+")";
-  var h="";
-  for(var i=-3;i<=3;i++){var d=new Date();d.setDate(n.getDate()+i);h+='<div class="d-box'+(i===0?' active':'')+'">'+d.getDate()+'</div>'}
-  document.getElementById('wDays').innerHTML=h;
+  buildStrip();
   sName=g('wn')||"";sJob=g('wj')||"";sDept=g('wd')||"";sId=g('wi')||"";sPin=g('wp')||"";sWid=g('ww')||"";
   upd();
   if(!KIOSK&&!(sId&&sPin))openM();
@@ -614,26 +654,25 @@ function toast(t){
 function loadToday(){
   if(!sId||!sPin) return;
   var n=new Date(),mo=n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2);
-  var today=mo+"-"+("0"+n.getDate()).slice(-2);
-  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'history',id:sId,pin:sPin,month:mo})}).then(function(r){return r.json()}).then(function(r){
-    if(!r.ok) return;
-    syncName(r.name);
-    var d;
-    if(r.today!==undefined){ d=(r.today&&r.today.status&&r.today.status!=='none')?r.today:null; }
-    else { d=(r.days||[]).filter(function(x){return x.date===today})[0]; }
-    serverPending=r.pendingOut||null;
-    if(staleStart && serverPending && staleStart.day===serverPending.date) serverPending=null;
-    if(d && d.status==='open' && d.in){
-      var st=startOfToday(d.in);
-      if(st!==null){ setStart(st); startTimer(st); }
-    } else if(d && d.status!=='open' && tmr){
-      stopTimer();
+  showLoading(true,'بجيب بيانات النهاردة...');
+  fetchT({action:'history',id:sId,pin:sPin,month:mo},12000,function(r){
+    if(!r){ showLoadErr({}); return; }
+    if(!r.ok){
+      showLoading(false);
+      if(r.error==='locked'||r.error==='wrong_id_or_pin'||r.error==='disabled'){
+        var el=document.getElementById('ldLine');
+        if(el){ el.className='ld err'; el.innerHTML='⚠️ '+errAr(r.error,r); el.style.display='block'; }
+      } else { showLoadErr({}); }
+      return;
     }
-    renderToday(d);
-    var a=document.getElementById('mDays'),b=document.getElementById('mHrs');
-    if(a) a.textContent=r.daysAttended+" يوم";
-    if(b) b.textContent=r.totalHours+" ساعة";
-  }).catch(function(){});
+    showLoading(false);
+    hCacheSet(mo,r);
+    applyHistory(r,mo,false);
+  },function(err){
+    showLoadErr(err);
+    var c=hCacheGet(mo);
+    if(c){ applyHistory(c,mo,true); }
+  });
 }
 var punchState='unknown', todayReq=0;
 function renderTodayBase(d){
@@ -696,6 +735,8 @@ function startTimer(st){
     document.getElementById('tM').innerText=String(Math.floor((df%3600)/60)).padStart(2,'0');
     document.getElementById('tS').innerText=String(df%60).padStart(2,'0');
     document.getElementById('pFill').style.width=Math.min(df/((todayReq||reqToday()||9)*3600)*100,100)+'%';
+    var dh=document.getElementById('dHours');
+    if(dh && selDay===dayKey()) dh.textContent=fmtHMS(df);
     var lf=document.getElementById('leftTxt');
     if(lf){
       if(todayReq>0){
@@ -789,7 +830,15 @@ if(KIOSK){
   kioskBoot();
 }else{
   resumeSavedStart();
-  loadConfig(function(){ paintShift(); loadToday(); });
+  // 1) نرسم فورًا من الكاش المحلي (من غير ما نستنى السيرفر)
+  loadCfgCache();
+  var _mo=monthOf(dayKey(new Date()));
+  var _c=hCacheGet(_mo);
+  if(_c){ applyHistory(_c,_mo,true); }
+  renderDayCard();
+  // 2) وبعدين نحدّث من السيرفر في الخلفية (الاتنين مع بعض، مش واحد ورا التاني)
+  loadConfig(function(){ paintShift(); renderDayCard(); });
+  loadToday();
   qPaint();
   flushQueue();
   window.addEventListener('online',function(){ flushQueue(); });
@@ -876,7 +925,7 @@ function testGeo(){
 }
 
 // ================= v15: إعدادات الشيفت من السيرفر + الأوفلاين + طلب إجازة + وضع الكشك =================
-var CFG = { week: [0, 0, 0, 0, 0, 0, 0], shiftStart: 360, loaded: false, dow: null, today: '' };
+// CFG / QK / RK معرّفين فوق مع متغيرات الصفحة (لازم قبل init)
 
 function toMin(t) { var m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : 360; }
 function hhmm(m) { m = ((m % 1440) + 1440) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
@@ -890,14 +939,13 @@ function loadCfgCache() {
       if (typeof c.lat === 'number') LAT = c.lat;
       if (typeof c.lon === 'number') LON = c.lon;
       if (typeof c.max === 'number') MAX = c.max;
+      CFG.loaded = true;
     }
   } catch (e) {}
   paintShift();
 }
 function loadConfig(cb) {
-  fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'config' }) })
-    .then(function (r) { return r.json(); })
-    .then(function (r) {
+  fetchT({ action: 'config' }, 12000, function (r) {
       if (r && r.ok) {
         if (r.week) CFG.week = r.week;
         CFG.shiftStart = toMin(r.shiftStart);
@@ -911,7 +959,7 @@ function loadConfig(cb) {
         paintShift();
       }
       if (cb) cb();
-    }).catch(function () { loadCfgCache(); if (cb) cb(); });
+  }, function () { loadCfgCache(); if (cb) cb(); });
 }
 function todayDow() {
   if (CFG.dow !== null && CFG.today === dayKey(new Date())) return CFG.dow;
@@ -922,11 +970,8 @@ function reqToday() {
   return (typeof h === 'number' && h > 0) ? h : 0;
 }
 function paintShift() {
-  var t = document.getElementById('shiftTitle');
-  if (!t) return;
-  var h = reqToday();
-  if (!h) { t.textContent = 'النهاردة إجازة أسبوعية'; return; }
-  t.textContent = 'شيفت النهاردة: من ' + hhmm(CFG.shiftStart) + ' لـ ' + hhmm(CFG.shiftStart + h * 60) + ' (' + h + ' ساعة)';
+  // سطر الشيفت بقى في كارت اليوم (نفس مصدر الحساب: إعدادات السيرفر)
+  if (typeof renderDayCard === 'function') renderDayCard();
 }
 
 // ================= رسائل الأخطاء بالعربي =================
@@ -945,7 +990,6 @@ function errAr(code, res) {
 }
 
 // ================= الأوفلاين: البصمة تتخزن وتتبعت لوحدها =================
-var QK = 'p_queue', RK = 'p_rej';
 function qRead() { try { var a = JSON.parse(localStorage.getItem(QK) || '[]'); return (a && a.length !== undefined) ? a : []; } catch (e) { return []; } }
 function qWrite(a) { try { localStorage.setItem(QK, JSON.stringify(a)); } catch (e) { toast('مساحة الموبايل امتلت — امسح صور أو كلم الإدارة'); } qPaint(); }
 function rRead() { try { var a = JSON.parse(localStorage.getItem(RK) || '[]'); return (a && a.length !== undefined) ? a : []; } catch (e) { return []; } }
@@ -973,15 +1017,12 @@ function clearRej() { rWrite([]); }
 
 // بيبعت بصمة واحدة. ok(res) لو نجحت، bad(code,res,business) لو فشلت
 function postPunch(item, ok, bad) {
-  fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(item) })
-    .then(function (r) { return r.json(); })
-    .then(function (res) {
-      if (res && res.ok) { ok(res); return; }
-      var code = (res && res.error) || '';
-      if (code === 'server_error' || code === '') { bad(code, res, false); return; }
-      bad(code, res, true);
-    })
-    .catch(function () { bad('network', null, false); });
+  fetchT(item, 25000, function (res) {
+    if (res && res.ok) { ok(res); return; }
+    var code = (res && res.error) || '';
+    if (code === 'server_error' || code === '') { bad(code, res, false); return; }
+    bad(code, res, true);
+  }, function () { bad('network', null, false); });
 }
 
 var flushing = false;
@@ -1103,15 +1144,15 @@ function kioskLogin() {
   if (!/^\d{4,15}$/.test(id)) { e.innerText = 'اكتب رقم العامل أو رقم تليفونك.'; return; }
   if (!/^\d{4}$/.test(pin)) { e.innerText = 'الرقم السري 4 أرقام.'; return; }
   e.innerText = '⏳ بنتحقق...';
-  fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'login', id: id, pin: pin }) })
-    .then(function (r) { return r.json(); })
-    .then(function (r) {
-      if (!r.ok) { e.innerText = errAr(r.error, r); return; }
-      sId = id; sPin = pin; sName = String(r.name || ''); sWid = String(r.id || ''); sJob = ''; sDept = '';
-      punchState = 'unknown';
-      document.getElementById('kForm').style.display = 'none';
-      openPunch();
-    }).catch(function () { e.innerText = 'مفيش نت على التابلت. جرّب تاني.'; });
+  fetchT({ action: 'login', id: id, pin: pin }, 15000, function (r) {
+    if (!r || !r.ok) { e.innerText = r ? errAr(r.error, r) : 'السيرفر مش راضي يرد. جرّب تاني.'; return; }
+    sId = id; sPin = pin; sName = String(r.name || ''); sWid = String(r.id || ''); sJob = ''; sDept = '';
+    punchState = 'unknown';
+    document.getElementById('kForm').style.display = 'none';
+    openPunch();
+  }, function (err) {
+    e.innerText = (err && err.timeout) ? 'السيرفر مش راضي يرد. جرّب تاني.' : 'مفيش نت على التابلت. جرّب تاني.';
+  });
 }
 function kioskDone(ok) {
   sId = ''; sPin = ''; sName = ''; sWid = ''; img = null;
@@ -1126,6 +1167,223 @@ function kioskDone(ok) {
   document.getElementById('kDone').style.display = 'block';
   document.getElementById('kForm').style.display = 'none';
   setTimeout(kioskForm, 6000);
+}
+
+
+// ================= v16: شريط الأيام + كارت اليوم المختار =================
+// MONTHS / DAYS / selDay / dayCache معرّفين فوق مع متغيرات الصفحة (لازم قبل init)
+
+function monthOf(ds) { return String(ds).slice(0, 7); }
+function dowOfDay(ds) { try { return new Date(ds + 'T12:00:00').getDay(); } catch (e) { return 0; } }
+function reqOfDay(ds) {
+  var h = CFG.week[dowOfDay(ds)];
+  return (typeof h === 'number' && h > 0) ? h : 0;
+}
+function fmtHM(dec) {
+  if (dec === null || dec === undefined || isNaN(Number(dec))) return '—';
+  var t = Math.round(Number(dec) * 60);
+  return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2);
+}
+function fmtHMS(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  return ('0' + Math.floor(sec / 3600)).slice(-2) + ':' + ('0' + Math.floor((sec % 3600) / 60)).slice(-2) + ':' + ('0' + (sec % 60)).slice(-2);
+}
+
+// بيدوّر على يوم في الكاش (بيانات السيرفر بس - مفيش اختراع)
+function dayFromCache(ds) {
+  var r = dayCache[monthOf(ds)];
+  if (!r) return null;
+  if (r.today && r.today.date === ds) return r.today;
+  if (r.days) for (var i = 0; i < r.days.length; i++) if (r.days[i].date === ds) return r.days[i];
+  return null;
+}
+
+function buildStrip() {
+  var box = document.getElementById('wDays');
+  if (!box) return;
+  var base = new Date(); base.setHours(12, 0, 0, 0);
+  var h = '';
+  for (var i = 0; i < 7; i++) {
+    var d = new Date(base.getTime() - i * 86400000);
+    var k = dayKey(d);
+    var rec = dayFromCache(k);
+    h += '<button type="button" class="d-box' + (k === selDay ? ' active' : '') + '" onclick="pickDay(\'' + k + '\')">' +
+         d.getDate() + (rec && rec.in ? '<span class="dot"></span>' : '') + '</button>';
+  }
+  box.innerHTML = h;
+  var sd = new Date(selDay + 'T12:00:00');
+  var mt = document.getElementById('mTxt'), dt = document.getElementById('dTxt');
+  if (mt) mt.innerText = MONTHS[sd.getMonth()] + ' ' + sd.getFullYear();
+  if (dt) dt.innerText = '(' + DAYS[sd.getDay()] + ')';
+}
+
+function pickDay(ds) {
+  selDay = ds;
+  buildStrip();
+  renderDayCard();
+  var tc = document.getElementById('todayCard');
+  if (tc) tc.style.display = (ds === dayKey(new Date())) ? 'block' : 'none';
+}
+
+// بيجيب شهر تاني من السيرفر لو اليوم المختار في شهر فات
+function ensureMonth(mo, cb) {
+  if (dayCache[mo] || !sId || !sPin) { cb(); return; }
+  fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'history', id: sId, pin: sPin, month: mo }) })
+    .then(function (r) { return r.json(); })
+    .then(function (r) { if (r && r.ok) dayCache[mo] = r; cb(); })
+    .catch(function () { cb(); });
+}
+
+function stMeta(d) {
+  var s = d ? d.status : 'none';
+  if (s === 'present') return { t: 'في الميعاد', c: 'ok' };
+  if (s === 'open') return { t: 'لسه شغال', c: 'live' };
+  if (s === 'no_out') return { t: 'ناقص انصراف', c: 'warn' };
+  if (s === 'absent') return { t: 'غياب', c: 'bad' };
+  if (s === 'off') return { t: 'راحة أسبوعية', c: 'mute' };
+  if (s === 'leave_unpaid') return { t: 'إجازة', c: 'mute' };
+  if (s === 'injury') return { t: 'إصابة عمل', c: 'warn' };
+  if (s === 'holiday') return { t: 'إجازة رسمية', c: 'mute' };
+  return { t: 'مفيش بصمة', c: 'mute' };
+}
+
+function paintDayCard(ds) {
+  var sh = document.getElementById('dShift');
+  if (!sh) return;
+  var rec = dayFromCache(ds);
+  var isToday = (ds === dayKey(new Date()));
+  var req = (rec && rec.required !== undefined) ? Number(rec.required) : reqOfDay(ds);
+
+  // 1) اسم الشيفت وساعته (من إعدادات السيرفر)
+  var name = (CFG.shiftStart < 720) ? 'شيفت صباحي' : 'شيفت مسائي';
+  if (req > 0) sh.textContent = name + ' (' + hhmm(CFG.shiftStart) + ' - ' + hhmm(CFG.shiftStart + req * 60) + ') • ' + req + ' ساعة';
+  else if (!rec && !CFG.loaded) sh.textContent = '⏳ بجيب بيانات الشيفت...';
+  else sh.textContent = 'مفيش شيفت في اليوم ده';
+
+  // 2) الحالة (من حالة السيرفر)
+  var m = stMeta(rec);
+  if (rec && rec.status === 'present' && rec.in && req > 0) {
+    var inM = toMin(rec.in);
+    if (inM !== null && inM > CFG.shiftStart) m = { t: 'متأخر ' + (inM - CFG.shiftStart) + ' دقيقة', c: 'warn' };
+  }
+  var st = document.getElementById('dStatus');
+  st.className = 'd-status ' + m.c;
+  st.textContent = m.t;
+
+  // 3) الحضور والانصراف
+  document.getElementById('dIn').textContent = (rec && rec.in) ? rec.in : '—';
+  document.getElementById('dOut').textContent = (rec && rec.out) ? rec.out : '—';
+
+  // 4) إجمالي الساعات
+  var dH = document.getElementById('dHours');
+  if (rec && rec.hours !== null && rec.hours !== undefined) {
+    dH.textContent = fmtHM(rec.hours);
+  } else if (rec && rec.status === 'open' && rec.in) {
+    var st0 = startOfToday(rec.in);
+    dH.textContent = (st0 !== null && tmr) ? fmtHMS((Date.now() - st0) / 1000) : 'لسه';
+  } else {
+    dH.textContent = '—';
+  }
+
+  // 5) ملاحظة
+  var note = '';
+  if (!rec) note = isToday ? 'لسه ما بصمتش النهاردة.' : 'مفيش بصمة مسجلة في اليوم ده.';
+  else if (rec.status === 'no_out') note = 'دخل وما سجلش انصراف — اليوم ده مش محسوب في الساعات.';
+  else if (rec.status === 'absent') note = 'اليوم ده متحسب غياب.';
+  else if (rec.status === 'holiday') note = 'إجازة رسمية — مش غياب ومفيش جزاء.';
+  else if (rec.status === 'off') note = 'يوم راحة أسبوعية.';
+  else if (rec.status === 'leave_unpaid') note = 'إجازة مسجلة من الإدارة.';
+  else if (rec.status === 'injury') note = 'إصابة عمل مسجلة.';
+  else if (rec.status === 'open') note = 'لسه شغال — العداد شغال فوق.';
+  document.getElementById('dNote').textContent = note;
+}
+
+function renderDayCard() {
+  var ds = selDay, mo = monthOf(ds);
+  paintDayCard(ds);
+  ensureMonth(mo, function () {
+    if (monthOf(selDay) !== mo) return;
+    paintDayCard(ds);
+    buildStrip();
+  });
+}
+
+
+// ================= v16: سرعة الفتح (كاش محلي + مهلة للطلبات) =================
+// fetch بمهلة: لو السيرفر ما ردش في الوقت، بنرجع خطأ بدل ما الصفحة تعلّق
+function fetchT(body, ms, cb, errCb) {
+  var done = false, ctl = null, to = null;
+  function finish(fn, arg) {
+    if (done) return;
+    done = true;
+    if (to) clearTimeout(to);
+    try { if (ctl) ctl.abort(); } catch (e) {}
+    try { if (fn) fn(arg); } catch (e) {}
+  }
+  to = setTimeout(function () { finish(errCb, { timeout: true }); }, ms || 12000);
+  var opt = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) };
+  try { if (window.AbortController) { ctl = new AbortController(); opt.signal = ctl.signal; } } catch (e) {}
+  fetch(API_URL, opt)
+    .then(function (r) { return r.json(); })
+    .then(function (r) { finish(cb, r); })
+    .catch(function (e) { finish(errCb, { network: true }); });
+}
+
+// كاش آخر رد ناجح من السيرفر لكل شهر (عشان الصفحة تفتح مليانة على طول)
+function hCacheGet(mo) {
+  try { var s = localStorage.getItem('p_h_' + mo); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+}
+function hCacheSet(mo, r) {
+  try { localStorage.setItem('p_h_' + mo, JSON.stringify(r)); } catch (e) {}
+}
+
+// شريط التحميل / رسالة الخطأ فوق كارت النهاردة
+function showLoading(on, txt) {
+  var el = document.getElementById('ldLine');
+  if (!el) return;
+  if (!on) { el.style.display = 'none'; return; }
+  el.className = 'ld';
+  el.innerHTML = '⏳ ' + (txt || 'بجيب بيانات النهاردة...');
+  el.style.display = 'block';
+}
+function showLoadErr(err) {
+  var el = document.getElementById('ldLine');
+  if (!el) return;
+  el.className = 'ld err';
+  el.innerHTML = (err && err.timeout)
+    ? '⚠️ السيرفر مش راضي يرد دلوقتي. اللي شايفه ده آخر بيانات محفوظة على الموبايل. <button type="button" onclick="loadToday()">جرّب تاني</button>'
+    : '⚠️ مفيش نت. اللي شايفه ده آخر بيانات محفوظة على الموبايل. <button type="button" onclick="loadToday()">جرّب تاني</button>';
+  el.style.display = 'block';
+}
+
+// بيرسم كل حاجة من رد السيرفر (أو من الكاش)
+function applyHistory(r, mo, isCache) {
+  if (!r) return;
+  var tk = dayKey(new Date());
+  var fresh = !!(r.today && r.today.date === tk);
+  dayCache[mo] = r;   // دايمًا بنخزنه عشان كارت اليوم والشريط يلاقوه
+
+  if (fresh) {
+    syncName(r.name);
+    var d = (r.today && r.today.status && r.today.status !== 'none') ? r.today : null;
+    serverPending = r.pendingOut || null;
+    if (staleStart && serverPending && staleStart.day === serverPending.date) serverPending = null;
+    if (d && d.status === 'open' && d.in) {
+      var st = startOfToday(d.in);
+      if (st !== null) { setStart(st); startTimer(st); }
+    } else if (d && d.status !== 'open' && tmr) {
+      stopTimer();
+    }
+    renderToday(d);
+    var a = document.getElementById('mDays'), b = document.getElementById('mHrs');
+    if (a) a.textContent = r.daysAttended + " يوم";
+    if (b) b.textContent = r.totalHours + " ساعة";
+  } else if (isCache) {
+    // كاش قديم: بنستخدمه لكارت اليوم والشريط بس، وكارت النهاردة يستنى البيانات الحقيقية
+    showLoading(true, 'بجيب بيانات النهاردة...');
+  }
+  buildStrip();
+  renderDayCard();
 }
 
 </script>
