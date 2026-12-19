@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v13 - لوحة الإدارة: v12 + تنبيهات + تصحيح بصمات + شاشة عمال + إجازات رسمية + طلبات إجازة + كشوف مرتبات + تصدير كامل + نسخ احتياطي + صلاحيات (أدمن / مشرف) وسجل تعديلات -->
+<!-- v14 - لوحة الإدارة (أسماء أوضح في كشف المرتب، من غير أي تغيير في الحساب) + v13: v12 + تنبيهات + تصحيح بصمات + شاشة عمال + إجازات رسمية + طلبات إجازة + كشوف مرتبات + تصدير كامل + نسخ احتياطي + صلاحيات (أدمن / مشرف) وسجل تعديلات -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -221,7 +221,7 @@ body.viewer .delbtn{display:none!important}
   <div class="header">
     <div>
       <h2>⚓ لوحة تحكم الحضور</h2>
-      <small>ترسانة جنوب البحر الأحمر - سفاجا • نسخة الصفحة 13 • <span id="meTag">أدمن</span></small>
+      <small>ترسانة جنوب البحر الأحمر - سفاجا • نسخة الصفحة 14 • <span id="meTag">أدمن</span></small>
     </div>
     <div class="header-btns">
       <button class="btn-excel" onclick="exportCSV()">📥 تصدير Excel</button>
@@ -627,7 +627,7 @@ function checkServer(){
     el.style.display = "block";
     if(res && res.ok && res.v){
       el.className = "srv ok";
-      el.textContent = "✅ السيرفر شغال بنسخة " + res.v + " • الصفحة نسخة 13";
+      el.textContent = "✅ السيرفر شغال بنسخة " + res.v + " • الصفحة نسخة 14";
     } else {
       el.className = "srv warn";
       el.textContent = "⚠️ السيرفر لسه بالنسخة القديمة. اعمل خطوة «نشر نسخة جديدة» اللي في ملف الخطوات، وبعدين حدّث الصفحة.";
@@ -1647,8 +1647,8 @@ function renderSlip(r) {
     ["منها أوفر تايم", T.ot],
     ["أجر الشغل", money(T.pay) + " ج"],
     ["يوم السفر + بدل المواصلات", money(T.transport) + " ج"],
-    ["جزاءات (تفصيلها تحت)", money(P.total) + " ج"],
-    ["الصافي", money(r.net) + " ج"]
+    ["اتخصم من الشهر (للمعلومة)", money(P.total) + " ج"],
+    ["المستحق", money(r.net) + " ج"]
   ];
   rows.forEach(function (x) {
     var tr = document.createElement("tr");
@@ -1687,7 +1687,7 @@ function renderSlip(r) {
     t2.appendChild(tr);
   });
   box.appendChild(t2);
-  box.appendChild(el("div", "note-box", "الجزاء مش خصم زيادة: الأجر محسوب على الساعات الفعلية، والجزاء هو الفرق بين أجر اليوم الكامل واللي اتقبض."));
+  box.appendChild(el("div", "note-box", "الجزاء مش خصم زيادة — الأجر محسوب على الساعات الفعلية، والجزاء هو الفرق بين أجر اليوم الكامل واللي اتقبض. يعني «المستحق» هو اللي بيتقبض فعلًا، و«اتخصم من الشهر» تفصيل للمعلومة بس."));
 }
 function printSlip() {
   if (!slipData) { toast("اعمل الكشف الأول."); return; }
@@ -1705,7 +1705,7 @@ function exportSlipCsv() {
   lines.push("أجر الشغل;" + r.totals.pay);
   lines.push("بدل ويوم سفر;" + r.totals.transport);
   lines.push("جزاءات;" + r.penalty.total);
-  lines.push("الصافي;" + r.net);
+  lines.push("المستحق;" + r.net);
   lines.push("");
   lines.push("اليوم;الحضور;الانصراف;الساعات;أوفر;الحالة");
   r.days.forEach(function (d) { lines.push([d.date, d.in || "", d.out || "", d.hours === null ? "" : d.hours, d.ot || "", d.status].join(";")); });
@@ -1716,7 +1716,7 @@ function exportMonthAll() {
   if (!m) { toast("اختار الشهر."); return; }
   post("payslipAll", { month: m }, function (res) {
     var lines = ["الشهر;" + m];
-    lines.push("العامل;الرقم;الأجر اليومي;حضور;غياب;ساعات;أوفر;إجازة;إجازات رسمية;إصابة;أجر الشغل;بدل;جزاءات;الصافي");
+    lines.push("العامل;الرقم;الأجر اليومي;حضور;غياب;ساعات;أوفر;إجازة;إجازات رسمية;إصابة;أجر الشغل;بدل;اتخصم من الشهر;المستحق");
     res.workers.forEach(function (w) {
       lines.push([w.name, w.id, w.wage === null ? "" : w.wage, w.attended, w.absent, w.hours, w.ot, w.travel, w.holidays, w.injury, w.pay, w.transport, w.pen, w.net].map(function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(";"));
     });
